@@ -4,7 +4,7 @@
     <message>
         <location filename="../pluginitem.cpp" line="89"/>
         <source>Remove from dock</source>
-        <translation>Remover do dock</translation>
+        <translation>Remover da dock</translation>
     </message>
 </context>
 <context>
@@ -12,7 +12,7 @@
     <message>
         <location filename="../quickpluginitem.cpp" line="160"/>
         <source>Remove from dock</source>
-        <translation>Remover do dock</translation>
+        <translation>Remover da dock</translation>
     </message>
     <message>
         <location filename="../quickpluginitem.cpp" line="160"/>
