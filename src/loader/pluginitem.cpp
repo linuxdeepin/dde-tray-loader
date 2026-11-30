@@ -40,7 +40,7 @@ PluginItem::PluginItem(PluginsItemInterface *pluginItemInterface, const QString 
     , m_tipsWidget(nullptr)
 {
     m_tooltipTimer->setSingleShot(true);
-    m_tooltipTimer->setInterval(200);
+    m_tooltipTimer->setInterval(300);
 
     if (m_dbusProxy.isNull())
         m_dbusProxy.reset(new DockDBusProxy);
