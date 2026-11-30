@@ -19,7 +19,7 @@
 
 namespace {
 // Matches the hover delay of the tray items, see PluginItem.
-constexpr int kToolTipDelay = 200;
+constexpr int kToolTipDelay = 300;
 
 void populateMenu(QMenu *menu, const QString &menuJson)
 {
