@@ -17,7 +17,7 @@
     <message>
         <location filename="../quickpluginitem.cpp" line="160"/>
         <source>Pin to dock</source>
-        <translation>Fixar na dock</translation>
+        <translation>Fixar no dock</translation>
     </message>
 </context>
 </TS>
