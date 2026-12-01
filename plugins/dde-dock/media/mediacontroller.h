@@ -32,6 +32,7 @@ public:
     bool canGoNext() const;
     bool canGoPrevious() const;
     bool canTogglePlayback() const;
+    QString trackTitle() const;
     QString titleText() const;
     QString subtitleText() const;
     QString artSource() const;
