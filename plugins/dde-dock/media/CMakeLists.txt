@@ -18,7 +18,7 @@ file(GLOB_RECURSE SRCS
 
 find_package(PkgConfig REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} ${REQUIRED_QT_VERSION} REQUIRED COMPONENTS Widgets Svg DBus Quick Qml)
-find_package(Dtk${DTK_VERSION_MAJOR} REQUIRED COMPONENTS Widget)
+find_package(Dtk${DTK_VERSION_MAJOR} REQUIRED COMPONENTS Core Widget)
 
 add_definitions("${QT_DEFINITIONS} -DQT_PLUGIN")
 add_library(${PLUGIN_NAME} SHARED ${SRCS} resources/media.qrc)
@@ -29,6 +29,7 @@ target_include_directories(${PLUGIN_NAME} PUBLIC
     ../common
 )
 target_link_libraries(${PLUGIN_NAME} PRIVATE
+    Dtk${DTK_VERSION_MAJOR}::Core
     Dtk${DTK_VERSION_MAJOR}::Widget
     Qt${QT_VERSION_MAJOR}::DBus
     Qt${QT_VERSION_MAJOR}::Widgets
