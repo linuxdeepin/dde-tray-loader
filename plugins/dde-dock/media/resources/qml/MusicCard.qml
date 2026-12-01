@@ -149,15 +149,29 @@ Item {
                 visible: mediaController.hasArt && artworkImage.status === Image.Ready
             }
 
-            Image {
-                anchors.centerIn: parent
-                width: root.artworkSize
-                height: root.artworkSize
-                source: "qrc:/deepin-music.svg"
-                sourceSize: Qt.size(width, height)
-                fillMode: Image.PreserveAspectFit
-                smooth: true
-                visible: !artworkFrame.visible
+            Loader {
+                anchors.fill: artworkFrame
+                active: !artworkFrame.visible && !playerIconLoader.visible
+                sourceComponent: Image {
+                    source: "qrc:/deepin-music.svg"
+                    sourceSize: Qt.size(width, height)
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                }
+            }
+
+            Loader {
+                id: playerIconLoader
+
+                anchors.fill: artworkFrame
+                active: !artworkFrame.visible && mediaController.appIcon.length > 0
+                visible: active && item !== null && item.status === Image.Ready
+                sourceComponent: D.QtIcon {
+                    name: mediaController.appIcon
+                    sourceSize: Qt.size(width, height)
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                }
             }
 
             Image {
