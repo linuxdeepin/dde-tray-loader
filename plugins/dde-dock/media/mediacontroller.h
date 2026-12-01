@@ -22,6 +22,7 @@ class MediaController : public QObject
     Q_PROPERTY(QString subtitleText READ subtitleText NOTIFY mediaInfoChanged)
     Q_PROPERTY(QString artSource READ artSource NOTIFY mediaInfoChanged)
     Q_PROPERTY(bool hasArt READ hasArt NOTIFY mediaInfoChanged)
+    Q_PROPERTY(QString appIcon READ appIcon NOTIFY appIconChanged)
 public:
     MediaController();
     ~MediaController() {}
@@ -35,9 +36,9 @@ public:
     QString subtitleText() const;
     QString artSource() const;
     bool hasArt() const;
-    // Display name of the player, the MPRIS "Identity" property once it has
-    // been fetched, the service name without its prefix until then.
+    // Localized desktop name, with MPRIS Identity and service name as fallbacks.
     QString appName() const;
+    QString appIcon() const;
 
     Q_INVOKABLE void next();
     Q_INVOKABLE void previous();
@@ -56,6 +57,7 @@ Q_SIGNALS:
     void canGoPreviousChanged(bool canGoPrevious) const;
     void canTogglePlaybackChanged(bool canTogglePlayback) const;
     void mediaInfoChanged() const;
+    void appIconChanged() const;
 
 public Q_SLOTS:
     void loadMediaPath(const QString &path);
@@ -65,7 +67,9 @@ public Q_SLOTS:
 
 private:
     void finishLoadMediaPath(const QString &path);
-    void fetchPlayerIdentity(const QString &path);
+    void fetchPlayerInfo(DBusMediaPlayer2 *player);
+    void fetchPlayerIdentity(DBusMediaPlayer2 *player);
+    void setAppIcon(const QString &icon);
     void syncPlayerProperties();
     void clearCardState();
 
@@ -76,6 +80,7 @@ private:
     QString     m_path;
     QStringList m_mediaPaths;
     QString     m_appName;
+    QString     m_appIcon;
 };
 
 #endif
