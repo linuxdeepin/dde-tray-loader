@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
-<TS version="2.1" language="sq">
+<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="sq">
 <context>
     <name>AirplaneModeItem</name>
     <message>
@@ -133,8 +131,12 @@
 <context>
     <name>MediaController</name>
     <message>
+        <source>Not playing</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Music</source>
-        <translation type="unfinished">Muzikë</translation>
+        <translation>Muzikë</translation>
     </message>
 </context>
 <context>
@@ -168,7 +170,7 @@
     <name>OnboardPlugin</name>
     <message>
         <source>Onboard</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Settings</source>
@@ -179,7 +181,7 @@
     <name>PerformanceModeController</name>
     <message>
         <source>High Performance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Balanced</source>
@@ -191,14 +193,14 @@
     </message>
     <message>
         <source>Balance Performance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>PluginItemWidget</name>
     <message>
         <source>Disconnect</source>
-        <translation type="unfinished"></translation>
+        <translation>Shkëputu</translation>
     </message>
 </context>
 <context>

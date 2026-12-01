@@ -410,34 +410,24 @@ bool MediaController::canTogglePlayback() const
         && (m_mediaPlayer2->canPlay() || m_mediaPlayer2->canPause());
 }
 
+QString MediaController::trackTitle() const
+{
+    const auto &info = MediaModel::ref().mediaInfo();
+    return info.title.isEmpty() ? info.artist : info.title;
+}
+
 QString MediaController::titleText() const
 {
-    if (!m_mediaPlayer2) {
-        return tr("Music");
-    }
-
-    const auto metadata = m_mediaPlayer2->metadata();
-    const QString title = metadataText(metadata.value("xesam:title"));
-    if (!title.isEmpty()) {
-        return title;
-    }
-
-    const QString artist = metadataText(metadata.value("xesam:artist"));
-    if (!artist.isEmpty()) {
-        return artist;
-    }
-
-    return tr("Music");
+    const QString title = trackTitle();
+    return title.isEmpty() ? tr("Not playing") : title;
 }
 
 QString MediaController::subtitleText() const
 {
     if (m_mediaPlayer2) {
-        const auto metadata = m_mediaPlayer2->metadata();
-        const QString title = metadataText(metadata.value("xesam:title"));
-        const QString artist = metadataText(metadata.value("xesam:artist"));
-        if (!artist.isEmpty() && artist != title) {
-            return artist;
+        const auto &info = MediaModel::ref().mediaInfo();
+        if (!info.artist.isEmpty() && info.artist != info.title) {
+            return info.artist;
         }
     }
 

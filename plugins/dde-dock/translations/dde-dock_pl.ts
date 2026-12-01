@@ -133,6 +133,10 @@
 <context>
     <name>MediaController</name>
     <message>
+        <source>Not playing</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Music</source>
         <translation type="unfinished">Muzyka</translation>
     </message>

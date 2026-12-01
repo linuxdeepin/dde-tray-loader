@@ -172,13 +172,11 @@ QWidget *MediaPlugin::cardTipsWidget(const QString &itemKey)
         return nullptr;
     }
 
-    // "歌名 - 播放软件"
-    const QString title = m_controller->titleText();
     const QString player = m_controller->appName();
-
-    QString text = title;
-    if (!player.isEmpty() && player != title) {
-        text = QStringLiteral("%1 - %2").arg(title, player);
+    const QString title = m_controller->trackTitle();
+    QString text = player;
+    if (!title.isEmpty() && title != player) {
+        text = player.isEmpty() ? title : QStringLiteral("%1 - %2").arg(title, player);
     }
 
     if (text.isEmpty()) {
