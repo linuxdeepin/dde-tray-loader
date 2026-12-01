@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
-<TS version="2.1" language="es">
+<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="es">
 <context>
     <name>AirplaneModeItem</name>
     <message>
@@ -133,8 +131,12 @@
 <context>
     <name>MediaController</name>
     <message>
+        <source>Not playing</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Music</source>
-        <translation type="unfinished">Música</translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -198,7 +200,7 @@
     <name>PluginItemWidget</name>
     <message>
         <source>Disconnect</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
