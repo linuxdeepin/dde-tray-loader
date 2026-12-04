@@ -51,6 +51,7 @@ public:
     virtual Dock::PluginFlags flags() const override;
 
     virtual QString message(const QString &) override;
+    void displayModeChanged(Dock::DisplayMode mode) override;
     virtual void positionChanged(const Dock::Position position) override;
 
 private slots:

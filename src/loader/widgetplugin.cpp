@@ -91,6 +91,9 @@ WidgetPlugin::WidgetPlugin(PluginsItemInterface* pluginsItemInterface, QObject *
     : QObject(parent)
     , m_pluginsItemInterface(pluginsItemInterface)
 {
+    connect(Plugin::PlatformInterfaceProxy::instance(), &Plugin::PlatformInterfaceProxy::displayModeChanged,
+            this, &WidgetPlugin::onDockDisplayModeChanged, Qt::QueuedConnection);
+
     QMetaObject::invokeMethod(this, [this](){
         m_pluginsItemInterface->init(this);
     });
@@ -117,28 +120,9 @@ void WidgetPlugin::itemAdded(PluginsItemInterface * const itemInter, const QStri
     qDebug() << "itemAdded:" << itemKey;
 
     m_itemAdded = true;
-    auto flag = getPluginFlags();
-    const bool hasCarrier = flag & (Dock::Type_Quick | Dock::Type_System
-                                    | Dock::Type_Tray | Dock::Type_Tool);
-    if (flag & Dock::Attribute_HasCard) {
-        if (hasCarrier) {
-            // 有载体（quick/tray 等）的插件维持原状：卡片区只在时尚模式下存在，
-            // 未开启时不创建卡片 surface，免得白占一套 QtQuick 的渲染资源；
-            // 载体 surface 收到 MSG_DOCK_FASHION_MODE 后再按需创建。
-            if (m_fashionMode) {
-                createCardItemIfNeeded(itemInter);
-            }
-        } else {
-            // 纯卡片插件（如 mail）：没有任何能收 dock 广播的载体 surface，
-            // 若等广播再建卡，则永远建不起来（死锁）。dock 对任何
-            // create_plugin 应答都会下发 MSG_DOCK_FASHION_MODE，因此卡片
-            // surface 一律先建：既拿到初始 fashion 状态，又是后续广播的
-            // 通路（bindCardPluginSurface 会连接 eventMessage）。非时尚
-            // 模式下 dock 侧没有卡片区，该 surface 不会被展示；时尚模式
-            // 下若此时隐藏它，surface 随之销毁、切回时收不到广播，因此
-            // 保持保活不隐藏。
-            createCardItemIfNeeded(itemInter);
-        }
+    const int flag = getPluginFlags();
+    if ((flag & Dock::Attribute_HasCard) && itemInter->displayMode() == Dock::Fashion) {
+        createCardItemIfNeeded(itemInter);
     }
 
     if (flag & Dock::Type_Quick) {
@@ -379,19 +363,14 @@ void WidgetPlugin::onDockPositionChanged(uint32_t position)
     m_pluginsItemInterface->positionChanged(static_cast<Dock::Position>(position));
 }
 
-void WidgetPlugin::onDockDisplayModeChanged(uint32_t displayMode)
+void WidgetPlugin::onDockDisplayModeChanged()
 {
-    qApp->setProperty(PROP_DISPLAY_MODE, displayMode);
-    m_pluginsItemInterface->displayModeChanged(static_cast<Dock::DisplayMode>(displayMode));
+    m_pluginsItemInterface->displayModeChanged(m_pluginsItemInterface->displayMode());
+    updateCardSurface();
 }
 
 void WidgetPlugin::onDockEventMessageArrived(const QString &message)
 {
-    const QJsonObject msgObj = QJsonDocument::fromJson(message.toUtf8()).object();
-    if (msgObj.value(Dock::MSG_TYPE).toString() == Dock::MSG_DOCK_FASHION_MODE) {
-        setFashionMode(msgObj.value(Dock::MSG_DATA).toBool());
-    }
-
     auto pluginsItemInterfaceV2 = dynamic_cast<PluginsItemInterfaceV2 *>(m_pluginsItemInterface);
     if (!pluginsItemInterfaceV2)
         return;
@@ -439,35 +418,17 @@ bool WidgetPlugin::eventFilter(QObject *watched, QEvent *event)
     return QObject::eventFilter(watched, event);
 }
 
-void WidgetPlugin::setFashionMode(bool fashionMode)
+void WidgetPlugin::updateCardSurface()
 {
-    if (m_fashionMode == fashionMode) {
+    // An item may be added later when the plugin becomes available.
+    if (!m_itemAdded || !(getPluginFlags() & Dock::Attribute_HasCard)) {
         return;
     }
 
-    m_fashionMode = fashionMode;
-
-    if (!(getPluginFlags() & Dock::Attribute_HasCard)) {
-        return;
-    }
-
-    // 退出时尚模式时把卡片收起来，任务栏侧的 surface 随之销毁；
-    // 重新进入时 createCardItemIfNeeded() 会重建绑定再显示。
-    // 纯卡片插件例外：它没有其他可收广播的载体，卡片 surface 是唯一的
-    // 消息通路，隐藏会导致 fashion 切回时收不到广播（死锁），因此保活。
-    if (!m_fashionMode) {
-        if ((getPluginFlags() & (Dock::Type_Quick | Dock::Type_System
-                                 | Dock::Type_Tray | Dock::Type_Tool))
-            && m_cardItem) {
-            m_cardItem->hide();
-        }
-        return;
-    }
-
-    // 插件项还没添加（例如音乐插件此时没有播放器）时不建卡片，
-    // 等 itemAdded() 时再按当前模式创建。
-    if (m_itemAdded) {
+    if (m_pluginsItemInterface->displayMode() == Dock::Fashion) {
         createCardItemIfNeeded(m_pluginsItemInterface);
+    } else if (m_cardItem) {
+        m_cardItem->hide();
     }
 }
 
@@ -548,8 +509,7 @@ bool WidgetPlugin::bindCardPluginSurface(PluginsItemInterface *itemInter)
     }
 
     connect(plugin, &Plugin::EmbedPlugin::dockColorThemeChanged, this, &WidgetPlugin::onDockColorThemeChanged, Qt::UniqueConnection);
-    // 纯卡片插件没有其他载体，卡片 surface 就是唯一的 dock 消息通路：
-    // fashion 切换广播、panel size 等事件都经它到达 WidgetPlugin。
+    // Forward Dock messages such as panel size to plugins that only have a card surface.
     connect(plugin, &Plugin::EmbedPlugin::eventMessage, this, &WidgetPlugin::onDockEventMessageArrived, Qt::UniqueConnection);
     connect(plugin, &Plugin::EmbedPlugin::eventGeometry, m_cardItem, [this](const QRect &geometry) {
         if (m_cardItem) {

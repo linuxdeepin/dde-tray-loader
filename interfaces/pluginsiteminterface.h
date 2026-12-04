@@ -195,7 +195,8 @@ public:
     ///
     inline Dock::DisplayMode displayMode() const
     {
-        return qApp->property(PROP_DISPLAY_MODE).value<Dock::DisplayMode>();
+        const auto mode = qApp->property(PROP_DISPLAY_MODE);
+        return mode.isValid() ? mode.value<Dock::DisplayMode>() : Dock::Efficient;
     }
 
     ///
