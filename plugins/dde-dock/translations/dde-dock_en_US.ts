@@ -131,6 +131,39 @@
     </message>
 </context>
 <context>
+    <name>MailCard</name>
+    <message>
+        <source>UOS Mail</source>
+        <comment>MailCard</comment>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>(No subject)</source>
+        <comment>MailCard</comment>
+        <translation>(No subject)</translation>
+    </message>
+    <message>
+        <source>No unread mail</source>
+        <comment>MailCard</comment>
+        <translation>No unread mail</translation>
+    </message>
+    <message>
+        <source>Mail sync error</source>
+        <comment>MailCard</comment>
+        <translation>Mail sync error</translation>
+    </message>
+    <message>
+        <source>Account needs re-verification</source>
+        <comment>MailCard</comment>
+        <translation>Account needs re-verification</translation>
+    </message>
+    <message>
+        <source>Mail info unavailable</source>
+        <comment>MailCard</comment>
+        <translation>Mail info unavailable</translation>
+    </message>
+</context>
+<context>
     <name>MediaController</name>
     <message>
         <source>Music</source>
@@ -192,6 +225,20 @@
     <message>
         <source>Balance Performance</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Plugin.DisplayName</name>
+    <message>
+        <source>Mail</source>
+        <translation>Mail</translation>
+    </message>
+</context>
+<context>
+    <name>Plugin.OpenMail</name>
+    <message>
+        <source>Open Mail</source>
+        <translation>Open Mail</translation>
     </message>
 </context>
 <context>

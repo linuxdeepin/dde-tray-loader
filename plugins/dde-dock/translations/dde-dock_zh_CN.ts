@@ -129,6 +129,39 @@
     </message>
 </context>
 <context>
+    <name>MailCard</name>
+    <message>
+        <source>UOS Mail</source>
+        <comment>MailCard</comment>
+        <translation>统信邮箱</translation>
+    </message>
+    <message>
+        <source>(No subject)</source>
+        <comment>MailCard</comment>
+        <translation>(无主题)</translation>
+    </message>
+    <message>
+        <source>No unread mail</source>
+        <comment>MailCard</comment>
+        <translation>暂无未读邮件</translation>
+    </message>
+    <message>
+        <source>Mail sync error</source>
+        <comment>MailCard</comment>
+        <translation>邮件同步异常</translation>
+    </message>
+    <message>
+        <source>Account needs re-verification</source>
+        <comment>MailCard</comment>
+        <translation>账号需重新验证</translation>
+    </message>
+    <message>
+        <source>Mail info unavailable</source>
+        <comment>MailCard</comment>
+        <translation>邮件信息不可用</translation>
+    </message>
+</context>
+<context>
     <name>MediaController</name>
     <message>
         <source>Not playing</source>
@@ -194,6 +227,20 @@
     <message>
         <source>Balance Performance</source>
         <translation>性能模式</translation>
+    </message>
+</context>
+<context>
+    <name>Plugin.DisplayName</name>
+    <message>
+        <source>Mail</source>
+        <translation>邮件</translation>
+    </message>
+</context>
+<context>
+    <name>Plugin.OpenMail</name>
+    <message>
+        <source>Open Mail</source>
+        <translation>打开邮件</translation>
     </message>
 </context>
 <context>

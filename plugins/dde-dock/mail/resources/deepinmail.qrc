@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/mail">
+        <file alias="MailCard.qml">qml/MailCard.qml</file>
+    </qresource>
+</RCC>
