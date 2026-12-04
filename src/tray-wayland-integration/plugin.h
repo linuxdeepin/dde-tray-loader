@@ -185,6 +185,9 @@ public:
     QByteArray iconThemeName() const;
     void setIconThemeName(const QByteArray &newIconThemeName);
 
+    bool dockFashionMode() const;
+    void setDockFashionMode(bool fashionMode);
+
 Q_SIGNALS:
     void fontNameChanged(QByteArray fontName);
     void fontPointSizeChanged(qreal fontPointSize);
@@ -192,6 +195,7 @@ Q_SIGNALS:
     void darkActiveColorChanged(QColor activeColor);
     void themeNameChanged(QByteArray themeName);
     void iconThemeNameChanged(QByteArray iconThemeName);
+    void dockFashionModeChanged(bool fashionMode);
 
 private:
     explicit PlatformInterfaceProxy(QObject *parent = nullptr);
@@ -202,5 +206,6 @@ private:
     QColor m_darkActiveColor;
     QByteArray m_themeName;
     QByteArray m_iconThemeName;
+    bool m_dockFashionMode = false;
 };
 }
