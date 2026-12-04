@@ -99,6 +99,8 @@ void DatetimePlugin::loadPlugin()
 
     m_centralWidget.reset(new DatetimeWidget(m_RegionFormatModel));
 
+    displayModeChanged(displayMode());
+
     connect(m_centralWidget.data(), &DatetimeWidget::requestUpdateGeometry, this, [this] {
         // 两行显示时压掉 label 自带的文本间距、一行显示时撑到和其他插件一致的 hover 高度，
         // 都在 DatetimeWidget::sizeHint() 里处理
@@ -292,10 +294,6 @@ QString DatetimePlugin::message(const QString &message)
         if (m_centralWidget) {
             m_centralWidget.data()->setDockPanelSize(QSize(width, height));
         }
-    } else if (cmdType == Dock::MSG_DOCK_FASHION_MODE) {
-        if (m_centralWidget) {
-            m_centralWidget.data()->setFashionMode(msgObj.value(Dock::MSG_DATA).toBool());
-        }
     } else if (cmdType == Dock::MSG_PLUGIN_PROPERTY) {
         QMap<QString, QVariant> map;
         map[Dock::PLUGIN_PROP_NEED_CHAMELEON] = true;
@@ -304,6 +302,12 @@ QString DatetimePlugin::message(const QString &message)
     }
 
     return Utils::toJson(retObj);
+}
+
+void DatetimePlugin::displayModeChanged(Dock::DisplayMode mode)
+{
+    if (m_centralWidget)
+        m_centralWidget->setFashionMode(mode == Dock::Fashion);
 }
 
 void DatetimePlugin::positionChanged(const Dock::Position position)

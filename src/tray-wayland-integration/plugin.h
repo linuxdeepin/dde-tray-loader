@@ -192,6 +192,7 @@ Q_SIGNALS:
     void darkActiveColorChanged(QColor activeColor);
     void themeNameChanged(QByteArray themeName);
     void iconThemeNameChanged(QByteArray iconThemeName);
+    void displayModeChanged();
 
 private:
     explicit PlatformInterfaceProxy(QObject *parent = nullptr);
