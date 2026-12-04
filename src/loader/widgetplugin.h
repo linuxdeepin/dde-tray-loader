@@ -55,8 +55,7 @@ private:
     Plugin::EmbedPlugin* getPlugin(QWidget*);
     void initConnections(Plugin::EmbedPlugin *plugin, PluginItem *pluginItem);
     void createCardItemIfNeeded(PluginsItemInterface *itemInter);
-    // 任务栏当前是否处于时尚模式，卡片只在时尚模式下创建
-    void setFashionMode(bool fashionMode);
+    void updateCardSurface();
     bool bindCardPluginSurface(PluginsItemInterface *itemInter);
     int getPluginFlags();
     void pluginUpdateDockSize(const QSize &size);
@@ -72,7 +71,6 @@ private:
     PluginsItemInterface* m_pluginsItemInterface;
     QScopedPointer<PluginItem> m_pluginItem;
     QPointer<CardPluginItem> m_cardItem;
-    bool m_fashionMode = false;
     bool m_itemAdded = false;
     QPointer<QWidget> m_appletWidget;
     QString m_pendingAppletMinHeightMsg;
