@@ -485,6 +485,20 @@ void PlatformInterfaceProxy::setIconThemeName(const QByteArray &newIconThemeName
     emit iconThemeNameChanged(newIconThemeName);
 }
 
+bool PlatformInterfaceProxy::dockFashionMode() const
+{
+    return m_dockFashionMode;
+}
+
+void PlatformInterfaceProxy::setDockFashionMode(bool fashionMode)
+{
+    if (m_dockFashionMode == fashionMode)
+        return;
+
+    m_dockFashionMode = fashionMode;
+    emit dockFashionModeChanged(fashionMode);
+}
+
 PlatformInterfaceProxy::PlatformInterfaceProxy(QObject *parent)
     : QObject(parent)
 {

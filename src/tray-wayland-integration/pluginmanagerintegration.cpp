@@ -3,9 +3,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "pluginmanagerintegration_p.h"
+#include "constants.h"
 #include "plugin.h"
 #include "pluginsurface_p.h"
 
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <qwayland-plugin-manager-v1.h>
 #include <QtWaylandClient/private/qwaylandwindow_p.h>
 #include <wayland-client-protocol.h>
@@ -82,8 +85,11 @@ void PluginManagerIntegration::plugin_manager_v1_color_theme_changed(uint32_t do
 
 void PluginManagerIntegration::plugin_manager_v1_event_message(const QString &msg)
 {
-    // qInfo() << "plugin receive event message" << msg;
-    Q_UNUSED(msg);
+    const auto message = QJsonDocument::fromJson(msg.toUtf8()).object();
+    const auto data = message.value(Dock::MSG_DATA);
+    if (message.value(Dock::MSG_TYPE) == Dock::MSG_DOCK_FASHION_MODE && data.isBool()) {
+        PlatformInterfaceProxy::instance()->setDockFashionMode(data.toBool());
+    }
     Q_EMIT eventMessage(msg);
 }
 

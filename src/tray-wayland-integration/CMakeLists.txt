@@ -62,6 +62,8 @@ FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/../protocol/plugin-manager-v1.xml
 )
 
+target_include_directories(dockpluginmanager PRIVATE "../../interfaces/")
+
 target_link_libraries(dockpluginmanager
 PUBLIC
     dockpluginmanager-interface

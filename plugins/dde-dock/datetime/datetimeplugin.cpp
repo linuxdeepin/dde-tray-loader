@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 #include "datetimeplugin.h"
+#include "plugin.h"
 #include "utils.h"
 #include "plugins-logging-category.h"
 #include "regionFormat.h"
@@ -98,6 +99,11 @@ void DatetimePlugin::loadPlugin()
     });
 
     m_centralWidget.reset(new DatetimeWidget(m_RegionFormatModel));
+
+    auto *platform = Plugin::PlatformInterfaceProxy::instance();
+    connect(platform, &Plugin::PlatformInterfaceProxy::dockFashionModeChanged,
+            m_centralWidget.data(), &DatetimeWidget::setFashionMode);
+    m_centralWidget->setFashionMode(platform->dockFashionMode());
 
     connect(m_centralWidget.data(), &DatetimeWidget::requestUpdateGeometry, this, [this] {
         // 两行显示时压掉 label 自带的文本间距、一行显示时撑到和其他插件一致的 hover 高度，
@@ -291,10 +297,6 @@ QString DatetimePlugin::message(const QString &message)
         int height = sizeObj["height"].toInt();
         if (m_centralWidget) {
             m_centralWidget.data()->setDockPanelSize(QSize(width, height));
-        }
-    } else if (cmdType == Dock::MSG_DOCK_FASHION_MODE) {
-        if (m_centralWidget) {
-            m_centralWidget.data()->setFashionMode(msgObj.value(Dock::MSG_DATA).toBool());
         }
     } else if (cmdType == Dock::MSG_PLUGIN_PROPERTY) {
         QMap<QString, QVariant> map;
