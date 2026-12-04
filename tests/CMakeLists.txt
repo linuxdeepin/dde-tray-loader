@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: CC0-1.0
 
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets DBus Test)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets DBus Quick Qml Test)
 
 foreach(stage RANGE 1 2)
     add_library(startup-plugin-${stage} MODULE startupplugin.cpp)
@@ -68,3 +68,42 @@ target_link_libraries(timeformat_test PRIVATE
 )
 
 add_test(NAME timeformat_test COMMAND timeformat_test)
+
+# Mail tray card plugin unit tests (gtest). The suite talks to a private
+# session bus with fake org.deepin.mail / ApplicationManager1 services
+# (see mail-plugin/dsputils.h); the bootstrap only engages when the filter
+# selects the mail suites, so always run it with an explicit filter.
+find_package(GTest REQUIRED)
+find_package(Dtk${DTK_VERSION_MAJOR} REQUIRED COMPONENTS Core Gui)
+add_executable(mail-plugin-test
+    mail-plugin/main.cpp
+    mail-plugin/dsputils.h
+    mail-plugin/ut_mailprober.cpp
+    mail-plugin/ut_mailcontroller.cpp
+    mail-plugin/ut_mailplugin.cpp
+    ../plugins/dde-dock/mail/mailplugin.cpp
+    ../plugins/dde-dock/mail/mailcontroller.cpp
+    ../plugins/dde-dock/mail/mailprober.cpp
+    ../plugins/dde-dock/mail/maillog.cpp
+)
+target_include_directories(mail-plugin-test PRIVATE
+    ../interfaces
+    ../plugins/dde-dock/mail
+    mail-plugin
+)
+target_link_libraries(mail-plugin-test PRIVATE
+    Qt${QT_VERSION_MAJOR}::Widgets
+    Qt${QT_VERSION_MAJOR}::DBus
+    Qt${QT_VERSION_MAJOR}::Quick
+    Qt${QT_VERSION_MAJOR}::Qml
+    Dtk${DTK_VERSION_MAJOR}::Core
+    Dtk${DTK_VERSION_MAJOR}::Gui
+    GTest::gtest
+)
+# The suites assert against plugin internals (JSON parsers, scan state),
+# matching the upstream deepin-mail test build: -fno-access-control
+# allows reaching private members without friend declarations.
+target_compile_options(mail-plugin-test PRIVATE -fno-access-control)
+add_test(NAME mail-plugin-test
+    COMMAND mail-plugin-test
+        --gtest_filter=MailProberTest.*:MailControllerTest.*:MailPluginTest.*)

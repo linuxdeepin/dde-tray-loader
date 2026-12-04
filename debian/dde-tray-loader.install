@@ -9,6 +9,7 @@ usr/share/dsg/configs/*/*.json
 usr/lib/*/qt6/plugins/wayland-shell-integration/libplugin-shell.so
 usr/lib/dde-dock/plugins/libapplication-tray.so
 usr/lib/dde-dock/plugins/libdatetime.so
+usr/lib/dde-dock/plugins/libdeepin-mail.so
 usr/lib/dde-dock/plugins/libdnd-mode.so
 usr/lib/dde-dock/plugins/libmedia.so
 usr/lib/dde-dock/plugins/libnotification.so

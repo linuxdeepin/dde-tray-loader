@@ -10,6 +10,7 @@
                 "libdnd-mode.so",
                 "libeye-comfort-mode.so",
                 "libmedia.so",
+                "libdeepin-mail.so",
                 "libnotification.so",
                 "libonboard.so",
                 "libshutdown.so",
