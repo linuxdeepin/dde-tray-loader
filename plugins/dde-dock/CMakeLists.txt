@@ -4,6 +4,7 @@
 
 add_subdirectory("airplane-mode")
 add_subdirectory("datetime")
+add_subdirectory("mail")
 add_subdirectory("dnd-mode")
 add_subdirectory("keyboard-layout")
 add_subdirectory("media")
@@ -18,7 +19,9 @@ endif ()
 
 ## qm files
 file(GLOB DOCK_TS_FILES "translations/*.ts")
-file(GLOB_RECURSE CPP_SOURCE_FILES "*.cpp" "*.h")
+# QML 文件一并扫描（MailCard 等 qsTr 字符串），否则 lupdate -no-obsolete
+# 会把仅存在于 QML 的条目当作孤儿清除
+file(GLOB_RECURSE CPP_SOURCE_FILES "*.cpp" "*.h" "*.qml")
 
 qt_add_lupdate(
     TS_FILES ${DOCK_TS_FILES}
