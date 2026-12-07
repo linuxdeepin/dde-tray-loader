@@ -10,6 +10,9 @@ import org.deepin.dtk 1.0 as D
 Item {
     id: root
 
+    Accessible.name: qsTr("Music Card")
+    Accessible.role: Accessible.Pane
+
     implicitWidth: 190
     implicitHeight: 40
 
