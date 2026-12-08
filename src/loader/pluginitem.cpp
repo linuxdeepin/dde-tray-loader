@@ -55,18 +55,14 @@ PluginItem::PluginItem(PluginsItemInterface *pluginItemInterface, const QString 
         if (actionStr == Dock::dockMenuItemId || actionStr == Dock::unDockMenuItemId) {
             m_dbusProxy->setItemOnDock(DockQuickPlugins, m_itemKey, actionStr == Dock::dockMenuItemId);
         } else {
-            const QString menuId = action->data().toString();
             const bool checked = action->isCheckable() ? action->isChecked() : true;
-            auto *activation = new tray::XdgActivation(this);
-            connect(activation, &tray::XdgActivation::tokenReady, this, [this, activation, menuId, checked](const QString &token) {
-                if (!token.isEmpty())
-                    qputenv("XDG_ACTIVATION_TOKEN", token.toUtf8());
-                m_pluginsItemInterface->invokedMenuItem(m_itemKey, menuId, checked);
-                if (!token.isEmpty())
-                    qunsetenv("XDG_ACTIVATION_TOKEN");
-                activation->deleteLater();
-            }, Qt::SingleShotConnection);
-            activation->requestToken();
+            const auto token = m_menuActivationToken;
+            m_menuActivationToken.clear();
+            if (!token.isEmpty())
+                qputenv("XDG_ACTIVATION_TOKEN", token);
+            m_pluginsItemInterface->invokedMenuItem(m_itemKey, actionStr, checked);
+            if (!token.isEmpty())
+                qunsetenv("XDG_ACTIVATION_TOKEN");
         }
     });
 }
@@ -154,8 +150,25 @@ QMenu *PluginItem::pluginContextMenu()
     pluginPopup->setPluginId(m_pluginsItemInterface->pluginName());
     pluginPopup->setItemKey(m_itemKey);
     pluginPopup->setPopupType(Plugin::PluginPopup::PopupTypeMenu);
+    prepareMenuActivation();
     m_menu->setFixedSize(m_menu->sizeHint());
     return m_menu;
+}
+
+void PluginItem::prepareMenuActivation()
+{
+    m_menuActivationToken.clear();
+    m_menuActivation.reset(new tray::XdgActivation);
+    auto *activation = m_menuActivation.data();
+    auto *window = m_menu->windowHandle();
+
+    connect(window, &QWindow::activeChanged, activation, [window, activation] {
+        if (window->isActive())
+            activation->requestToken();
+    });
+    connect(activation, &tray::XdgActivation::tokenReady, this, [this](const QString &token) {
+        m_menuActivationToken = token.toUtf8();
+    });
 }
 
 void PluginItem::mousePressEvent(QMouseEvent *e)
