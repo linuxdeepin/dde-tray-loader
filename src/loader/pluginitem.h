@@ -8,12 +8,17 @@
 #include "pluginsiteminterface_v2.h"
 #include "dockdbusproxy.h"
 
+#include <QByteArray>
 #include <QWidget>
 
 const int Attribute_ForceUnDock = 0x800000;
 
 class DockContextMenu;
 class PluginInteractionConfig;
+namespace tray {
+class XdgActivation;
+}
+
 class PluginItem : public QWidget
 {
     Q_OBJECT
@@ -56,6 +61,7 @@ protected:
 
     PluginsItemInterface * pluginsItemInterface();
     void initPluginMenu();
+    void prepareMenuActivation();
     QWidget *itemTooltip(const QString &itemKey);
     bool executeCommand();
 
@@ -81,6 +87,8 @@ private:
     PluginInteractionConfig *m_interactionConfig = nullptr;
 
     QAction *m_unDockAction = nullptr;
+    QScopedPointer<tray::XdgActivation> m_menuActivation;
+    QByteArray m_menuActivationToken;
     int m_pluginFlags = 0;
     int m_spacing = 0;
 };
