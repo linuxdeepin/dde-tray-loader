@@ -175,6 +175,7 @@ QMenu *QuickPluginItem::pluginContextMenu()
     pluginPopup->setPluginId(pluginsItemInterface()->pluginName());
     pluginPopup->setItemKey(Dock::QUICK_ITEM_KEY);
     pluginPopup->setPopupType(Plugin::PluginPopup::PopupTypeMenu);
+    prepareMenuActivation();
     m_menu->setFixedSize(m_menu->sizeHint());
     return m_menu;
 }
