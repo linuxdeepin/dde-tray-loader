@@ -1,3 +1,33 @@
+dde-tray-loader (6.3.0) unstable; urgency=medium
+
+  * fix: stop XCB event polling after connection failure
+  * fix: tray icon not shown after force-quit restart
+  * fix: add AT-SPI accessible properties for interactive controls
+  * refactor: move dock plugins to dde-control-center
+  * i18n: drop translations of plugins migrated to dde-control-center
+  * chore: Sync by
+    https://github.com/linuxdeepin/.github/commit/88d36aea6c90c8d1de4d42
+    c68aebbf72bcb80b1c
+  * feat(datetime): support showing seconds in dock datetime plugin
+  * fix: refresh tray icon on device pixel ratio change
+  * fix: keep internal tray plugin configuration private
+  * chore: Sync release-line guard template
+  * fix(loader): enable screen recorder tray plugins on Treeland
+  * fix: reorder AM/PM label by time format in vertical dock
+  * fix(dde-dock): use dci icons in music card
+  * fix(dde-dock/media): use font metrics for single-line detection
+  * fix(tray): match Dock tooltip delay
+  * feat(media): show player app icon on the music card
+  * i18n: Updates for project Deepin Desktop Environment (#542)
+  * i18n: Updates for project Deepin Desktop Environment (#561)
+  * fix(dde-dock/media): unify media title source from MediaModel
+  * feat(mail): add deepin-mail tray card plugin
+  * fix(tray): reuse Dock display mode for cards
+  * fix(loader): request activation tokens before plugin menus close
+  * fix(dde-dock/media): prevent media plugin flicker on track change
+
+ -- Fangxun Zhao <zhaofangxun@uniontech.com>  Thu, 10 Dec 2026 17:31:30 +0800
+
 dde-tray-loader (2.0.44) unstable; urgency=medium
 
   * fix: install the missing bluetooth DConfig meta file (#531)
