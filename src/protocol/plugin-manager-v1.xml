@@ -22,7 +22,7 @@
       FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
       DEALINGS IN THE SOFTWARE.
   </copyright>
-  <interface name="plugin_manager_v1" version="1">
+  <interface name="plugin_manager_v1" version="2">
     <description summary="plugin manager">
       This interface allows a client to get server(dock) some info and create plugins to compositor.
     </description>
@@ -119,6 +119,17 @@
       <arg name="plugin_id"     type="string"/>
       <arg name="item_key"      type="string"/>
       <arg name="callback" type="new_id" interface="wl_callback"/>
+    </request>
+    <request name="create_sub_popup" since="2">
+      <description summary="create a popup relative to a parent popup">
+        The parent determines which menu owns the new popup. Coordinates use
+        the same space as create_popup_at.
+      </description>
+      <arg name="parent" type="object" interface="plugin_popup"/>
+      <arg name="x" type="int"/>
+      <arg name="y" type="int"/>
+      <arg name="surface" type="object" interface="wl_surface"/>
+      <arg name="id" type="new_id" interface="plugin_popup"/>
     </request>
   </interface>
   <interface name="plugin_popup" version="1">

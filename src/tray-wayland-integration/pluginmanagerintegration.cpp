@@ -10,13 +10,14 @@
 #include <QCoreApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMenu>
 #include <qwayland-plugin-manager-v1.h>
 #include <QtWaylandClient/private/qwaylandwindow_p.h>
 #include <wayland-client-protocol.h>
 
 namespace Plugin {
 PluginManagerIntegration::PluginManagerIntegration()
-    : QWaylandShellIntegrationTemplate<PluginManagerIntegration>(1)
+    : QWaylandShellIntegrationTemplate<PluginManagerIntegration>(2)
     , m_dockPosition(0)
     , m_dockColorType(0)
 {
@@ -146,10 +147,15 @@ bool PluginManagerIntegration::tryCreatePopupForSubWindow(QWindow *window)
         pluginPopup->setItemKey(plugin->itemKey());
         // TODO submenu window's x is changed to zero from parent menu's with when it repeated open.
         window->setX(parentWindow->width());
-        auto parentPos = plugin->pluginPos();
-        // TODO move to parentWindow's right position.
+        const auto parentPos = plugin->pluginPos();
+        int yOffset = window->y() - parentWindow->y();
+        if (auto *menu = qobject_cast<QMenu *>(QWidget::find(parentWindow->winId()))) {
+            if (auto *action = menu->activeAction())
+                yOffset = menu->actionGeometry(action).top();
+        }
+
         pluginPopup->setX(parentPos.x() + parentWindow->width());
-        pluginPopup->setY(parentPos.y() + window->y());
+        pluginPopup->setY(parentPos.y() + yOffset);
         return true;
     }
 
