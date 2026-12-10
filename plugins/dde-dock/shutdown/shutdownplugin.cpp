@@ -13,6 +13,8 @@
 #include <DSysInfo>
 #include <DDBusSender>
 
+#include <QDBusInterface>
+#include <QDBusReply>
 #include <QIcon>
 #include <QProcess>
 #include <QSettings>
@@ -39,6 +41,38 @@ const int FORCE_UPDATE = 1 << 2;
 
 DCORE_USE_NAMESPACE
 using namespace Dock;
+
+// 通过 logind D-Bus 接口判断当前 session 是否为远程会话
+// 插件进程由 systemd --user 单元拉起，session/self 解析不到图形会话，
+// 因此优先按 XDG_SESSION_ID 定位当前会话。
+static bool isRemoteSession()
+{
+    const QDBusConnection bus = QDBusConnection::systemBus();
+    QString sessionPath = QStringLiteral("/org/freedesktop/login1/session/self");
+
+    const QString sessionId = qEnvironmentVariable("XDG_SESSION_ID");
+    if (!sessionId.isEmpty()) {
+        QDBusInterface manager("org.freedesktop.login1",
+                               "/org/freedesktop/login1",
+                               "org.freedesktop.login1.Manager",
+                               bus);
+        if (manager.isValid()) {
+            const QDBusReply<QDBusObjectPath> reply = manager.call("GetSession", sessionId);
+            if (reply.isValid()) {
+                sessionPath = reply.value().path();
+            }
+        }
+    }
+
+    QDBusInterface iface("org.freedesktop.login1",
+                         sessionPath,
+                         "org.freedesktop.login1.Session",
+                         bus);
+    if (!iface.isValid()) {
+        return false;
+    }
+    return iface.property("Remote").toBool();
+}
 
 ShutdownPlugin::ShutdownPlugin(QObject *parent)
     : QObject(parent)
@@ -267,7 +301,9 @@ const QString ShutdownPlugin::itemContextMenu(const QString &itemKey)
         }
 #endif
         // 和登录锁屏界面的逻辑保持一致
-        if ((AlwaysShow == switchUserConfig ||
+        // 远程会话下隐藏切换用户选项
+        if (!isRemoteSession()
+                && (AlwaysShow == switchUserConfig ||
                  (OnDemand == switchUserConfig &&
                  (DBusAccount().userList().count() > 1 || DSysInfo::uosType() == DSysInfo::UosType::UosServer)))
                  && contextMenu.contains(MENU_SWITCH_USER)) {
