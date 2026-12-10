@@ -42,8 +42,10 @@ void MediaPlugin::init(PluginProxyInterface *proxyInter)
     m_quickPanelWidget.reset(new QuickPanelWidget(m_controller.data()));
     m_quickPanelWidget->setFixedHeight(60);
 
-    connect(m_controller.data(), &MediaController::mediaAcquired, this, &MediaPlugin::refreshPluginItemsVisible);
-    connect(m_controller.data(), &MediaController::mediaLosted, this, &MediaPlugin::refreshPluginItemsVisible);
+    m_stopTimer.setSingleShot(true);
+    m_stopTimer.setInterval(750);
+    connect(&m_stopTimer, &QTimer::timeout, this, [this] { refreshPluginItemsVisible(); });
+    connect(m_controller.data(), &MediaController::playingChanged, this, [this] { refreshPluginItemsVisible(true); });
     connect(m_quickPanelWidget.data(), &QuickPanelWidget::requestHideApplet, this, [this] {
         if (m_proxyInter)
             m_proxyInter->requestSetAppletVisible(this, MEDIA_KEY, false);
@@ -130,18 +132,29 @@ void MediaPlugin::pluginSettingsChanged()
     refreshPluginItemsVisible();
 }
 
-void MediaPlugin::refreshPluginItemsVisible()
+void MediaPlugin::refreshPluginItemsVisible(bool waitForPlayback)
 {
     if (!m_proxyInter) {
         return;
     }
 
-    if (pluginIsDisable() || !m_controller || !m_controller->isWorking()) {
-        m_proxyInter->itemRemoved(this, MEDIA_KEY);
+    const bool enabled = m_controller && !pluginIsDisable();
+    const bool showMedia = enabled && m_controller->isWorking();
+    // Some players briefly report Stopped while loading the next track.
+    if (!showMedia && waitForPlayback && enabled && !m_controller->mediaPath().isEmpty()
+        && m_cardView && m_cardView->isVisible()) {
+        if (!m_stopTimer.isActive()) {
+            m_stopTimer.start();
+        }
         return;
     }
 
-    m_proxyInter->itemAdded(this, MEDIA_KEY);
+    m_stopTimer.stop();
+    if (showMedia) {
+        m_proxyInter->itemAdded(this, MEDIA_KEY);
+    } else {
+        m_proxyInter->itemRemoved(this, MEDIA_KEY);
+    }
 }
 
 QString MediaPlugin::cardItemKey() const

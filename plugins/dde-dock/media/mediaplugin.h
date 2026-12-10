@@ -13,6 +13,7 @@
 #include "dtkcore_global.h"
 
 #include <QPointer>
+#include <QTimer>
 
 class QQuickView;
 
@@ -50,13 +51,14 @@ public:
     QWidget *cardTipsWidget(const QString &itemKey) override;
 
 private:
-    void refreshPluginItemsVisible();
+    void refreshPluginItemsVisible(bool waitForPlayback = false);
 
 private:
     QScopedPointer<MediaController> m_controller;
     QScopedPointer<QuickPanelWidget> m_quickPanelWidget;
     mutable QPointer<QQuickView> m_cardView;
     QScopedPointer<Dock::TipsWidget> m_cardTips;
+    QTimer m_stopTimer;
 };
 
 #endif // MEDIAPLUGIN_H

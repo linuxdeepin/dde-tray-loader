@@ -374,7 +374,11 @@ void MediaController::play()
 
 bool MediaController::isWorking() const
 {
-    return m_mediaPlayer2 != nullptr;
+    if (!m_mediaPlayer2)
+        return false;
+
+    const QString status = m_mediaPlayer2->playbackStatus();
+    return status == QLatin1String("Playing") || status == QLatin1String("Paused");
 }
 
 void MediaController::syncPlayerProperties()
