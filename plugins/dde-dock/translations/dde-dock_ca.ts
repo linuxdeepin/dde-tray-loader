@@ -132,7 +132,7 @@
     <name>MediaController</name>
     <message>
         <source>Not playing</source>
-        <translation type="unfinished"/>
+        <translation>No es reprodueix</translation>
     </message>
     <message>
         <source>Music</source>
