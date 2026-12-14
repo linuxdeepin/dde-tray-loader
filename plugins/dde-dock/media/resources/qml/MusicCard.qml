@@ -133,9 +133,12 @@ Item {
         Item {
             id: artworkSlot
 
+            // 左边距与上下边距一致，最大为 8px。
+            anchors.top: parent.top
+            anchors.topMargin: (parent.height - height) / 2
             anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(root.artworkSize, root.contentHeight + 2)
+            anchors.leftMargin: Math.max(0, Math.min(8, anchors.topMargin))
+            width: root.artworkSize
             height: width
 
             Rectangle {
@@ -243,7 +246,7 @@ Item {
                     width: parent.width
                     text: mediaController.titleText
                     color: root.dark ? Qt.rgba(1, 1, 1, 0.96) : Qt.rgba(0, 0, 0, 0.92)
-                    font.pixelSize: Math.max(11, Math.round(root.contentHeight * 0.4))
+                    font.pixelSize: Math.max(11, Math.min(16, Math.round(root.contentHeight * 0.4)))
                     renderType: Text.QtRendering
                     elide: Text.ElideRight
                 }
@@ -254,7 +257,7 @@ Item {
                     width: parent.width
                     text: mediaController.subtitleText
                     color: root.dark ? Qt.rgba(1, 1, 1, 0.68) : Qt.rgba(0, 0, 0, 0.58)
-                    font.pixelSize: Math.max(9, Math.round(root.contentHeight * 0.24))
+                    font.pixelSize: Math.max(9, Math.min(14, Math.round(root.contentHeight * 0.24)))
                     renderType: Text.QtRendering
                     elide: Text.ElideRight
                     visible: !root.singleLineText && text.length > 0
