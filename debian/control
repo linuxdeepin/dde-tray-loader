@@ -48,12 +48,14 @@ Depends: ${shlibs:Depends}, ${misc:Depends},
  lastore-daemon (>=5.2.9),
 Breaks:
  dde-shell (<< 2.0.55),
+ deepin-mail (<< 6.5.84),
 Conflicts:
  dde-dock,
  dde-dock-onboard-plugin
 Replaces:
  dde-dock,
- dde-dock-onboard-plugin
+ dde-dock-onboard-plugin,
+ deepin-mail (<< 6.5.84)
 Description: deepin desktop-environment - the plugins of tray for dde-dock
  Tray plugins module
 
