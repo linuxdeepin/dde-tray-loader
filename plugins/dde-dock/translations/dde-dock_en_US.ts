@@ -1,0 +1,557 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="en_US">
+<context>
+    <name>AirplaneModeItem</name>
+    <message>
+        <source>Airplane mode enabled</source>
+        <translation>Airplane mode enabled</translation>
+    </message>
+    <message>
+        <source>Airplane mode disabled</source>
+        <translation>Airplane mode disabled</translation>
+    </message>
+    <message>
+        <source>Disable</source>
+        <translation>Disable</translation>
+    </message>
+    <message>
+        <source>Enable</source>
+        <translation>Enable</translation>
+    </message>
+    <message>
+        <source>Airplane Mode</source>
+        <translation type="unfinished">Airplane Mode</translation>
+    </message>
+    <message>
+        <source>Airplane mode settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AirplaneModePlugin</name>
+    <message>
+        <source>Airplane Mode</source>
+        <translation>Airplane Mode</translation>
+    </message>
+</context>
+<context>
+    <name>CWeekWidget</name>
+    <message>
+        <source>Sun</source>
+        <translation>Sun</translation>
+    </message>
+    <message>
+        <source>Mon</source>
+        <translation>Mon</translation>
+    </message>
+    <message>
+        <source>Tue</source>
+        <translation>Tue</translation>
+    </message>
+    <message>
+        <source>Wed</source>
+        <translation>Wed</translation>
+    </message>
+    <message>
+        <source>Thu</source>
+        <translation>Thu</translation>
+    </message>
+    <message>
+        <source>Fri</source>
+        <translation>Fri</translation>
+    </message>
+    <message>
+        <source>Sat</source>
+        <translation>Sat</translation>
+    </message>
+</context>
+<context>
+    <name>DBusAdaptors</name>
+    <message>
+        <source>Add keyboard layout</source>
+        <translation>Add keyboard layout</translation>
+    </message>
+</context>
+<context>
+    <name>DatetimePlugin</name>
+    <message>
+        <source>Datetime</source>
+        <translation>Datetime</translation>
+    </message>
+    <message>
+        <source>12-hour time</source>
+        <translation>12-hour time</translation>
+    </message>
+    <message>
+        <source>24-hour time</source>
+        <translation>24-hour time</translation>
+    </message>
+    <message>
+        <source>Time settings</source>
+        <translation>Time settings</translation>
+    </message>
+    <message>
+        <source>Open the calendar</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DndModeItem</name>
+    <message>
+        <source>DND Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DND mode settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disable</source>
+        <translation type="unfinished">Disable</translation>
+    </message>
+    <message>
+        <source>Enable</source>
+        <translation type="unfinished">Enable</translation>
+    </message>
+    <message>
+        <source>DND mode enabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DND mode disabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DndModePlugin</name>
+    <message>
+        <source>DND Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MailCard</name>
+    <message>
+        <source>UOS Mail</source>
+        <comment>MailCard</comment>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>(No subject)</source>
+        <comment>MailCard</comment>
+        <translation>(No subject)</translation>
+    </message>
+    <message>
+        <source>No unread mail</source>
+        <comment>MailCard</comment>
+        <translation>No unread mail</translation>
+    </message>
+    <message>
+        <source>Mail sync error</source>
+        <comment>MailCard</comment>
+        <translation>Mail sync error</translation>
+    </message>
+    <message>
+        <source>Account needs re-verification</source>
+        <comment>MailCard</comment>
+        <translation>Account needs re-verification</translation>
+    </message>
+    <message>
+        <source>Mail info unavailable</source>
+        <comment>MailCard</comment>
+        <translation>Mail info unavailable</translation>
+    </message>
+</context>
+<context>
+    <name>MediaController</name>
+    <message>
+        <source>Music</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NotificationPlugin</name>
+    <message>
+        <source>No messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notification settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn off DND mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn on DND mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notification</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>OnboardPlugin</name>
+    <message>
+        <source>Onboard</source>
+        <translation>Onboard</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Settings</translation>
+    </message>
+</context>
+<context>
+    <name>PerformanceModeController</name>
+    <message>
+        <source>High Performance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Balanced</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Power Saver</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Balance Performance</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Plugin.DisplayName</name>
+    <message>
+        <source>Mail</source>
+        <translation>Mail</translation>
+    </message>
+</context>
+<context>
+    <name>Plugin.OpenMail</name>
+    <message>
+        <source>Open Mail</source>
+        <translation>Open Mail</translation>
+    </message>
+</context>
+<context>
+    <name>PluginItemWidget</name>
+    <message>
+        <source>Disconnect</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PowerApplet</name>
+    <message>
+        <source>Power</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PowerPlugin</name>
+    <message>
+        <source>Power settings</source>
+        <translation>Power settings</translation>
+    </message>
+    <message>
+        <source>Capacity %1, %2 min remaining</source>
+        <translation>Capacity %1, %2 min remaining</translation>
+    </message>
+    <message>
+        <source>Capacity %1, %2 hr %3 min remaining</source>
+        <translation>Capacity %1, %2 hr %3 min remaining</translation>
+    </message>
+    <message>
+        <source>Charging %1, %2 min until full</source>
+        <translation>Charging %1, %2 min until full</translation>
+    </message>
+    <message>
+        <source>Charging %1, %2 hr %3 min until full</source>
+        <translation>Charging %1, %2 hr %3 min until full</translation>
+    </message>
+    <message>
+        <source>Capacity %1</source>
+        <translation>Capacity %1</translation>
+    </message>
+    <message>
+        <source>Charging %1</source>
+        <translation>Charging %1</translation>
+    </message>
+    <message>
+        <source>Capacity %1 ...</source>
+        <translation>Capacity %1 ...</translation>
+    </message>
+    <message>
+        <source>Capacity %1, fully charged</source>
+        <translation>Capacity %1, fully charged</translation>
+    </message>
+    <message>
+        <source>Capacity %1, not charging</source>
+        <translation>Capacity %1, not charging</translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation>Battery</translation>
+    </message>
+    <message>
+        <source>Charging, calculating estimated charging time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calculating remaining usage time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 min remaining</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 hr %2 min remaining</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not charging</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fully charged</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Charging, %1 min until full</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Charging, %1 hr %2 min until full</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Capacity %1, %2 hr remaining</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 hr remaining</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Charging %1, %2 hr until full</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Charging, %1 hr until full</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Capacity %1, charging protection active</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Charging protection active</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PowerStatusWidget</name>
+    <message>
+        <source>Power settings</source>
+        <translation type="unfinished">Power settings</translation>
+    </message>
+</context>
+<context>
+    <name>QuickPanelWidget</name>
+    <message>
+        <source>Music</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ShutdownPlugin</name>
+    <message>
+        <source>Shut down</source>
+        <translation>Shut down</translation>
+    </message>
+    <message>
+        <source>Suspend</source>
+        <translation>Suspend</translation>
+    </message>
+    <message>
+        <source>Hibernate</source>
+        <translation>Hibernate</translation>
+    </message>
+    <message>
+        <source>Lock</source>
+        <translation>Lock</translation>
+    </message>
+    <message>
+        <source>Log out</source>
+        <translation>Log out</translation>
+    </message>
+    <message>
+        <source>Power settings</source>
+        <translation>Power settings</translation>
+    </message>
+    <message>
+        <source>Reboot</source>
+        <translation>Reboot</translation>
+    </message>
+    <message>
+        <source>Update and Shut Down</source>
+        <translation>Update and Shut Down</translation>
+    </message>
+    <message>
+        <source>Update and Reboot</source>
+        <translation>Update and Reboot</translation>
+    </message>
+    <message>
+        <source>Shut Down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch user</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SidebarCalendarWidget</name>
+    <message>
+        <source>Today</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lunar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>m</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>d</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Monday</source>
+        <translation type="unfinished">Monday</translation>
+    </message>
+    <message>
+        <source>Tuesday</source>
+        <translation type="unfinished">Tuesday</translation>
+    </message>
+    <message>
+        <source>Wednesday</source>
+        <translation type="unfinished">Wednesday</translation>
+    </message>
+    <message>
+        <source>Thursday</source>
+        <translation type="unfinished">Thursday</translation>
+    </message>
+    <message>
+        <source>Friday</source>
+        <translation type="unfinished">Friday</translation>
+    </message>
+    <message>
+        <source>Saturday</source>
+        <translation type="unfinished">Saturday</translation>
+    </message>
+    <message>
+        <source>Sunday</source>
+        <translation type="unfinished">Sunday</translation>
+    </message>
+    <message>
+        <source>Jan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Feb</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apr</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>May</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Jun</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Jul</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aug</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sept</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Oct</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nov</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dec</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the calendar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>monday</source>
+        <translation type="unfinished">monday</translation>
+    </message>
+    <message>
+        <source>tuesday</source>
+        <translation type="unfinished">tuesday</translation>
+    </message>
+    <message>
+        <source>wednesday</source>
+        <translation type="unfinished">wednesday</translation>
+    </message>
+    <message>
+        <source>thursday</source>
+        <translation type="unfinished">thursday</translation>
+    </message>
+    <message>
+        <source>friday</source>
+        <translation type="unfinished">friday</translation>
+    </message>
+    <message>
+        <source>saturday</source>
+        <translation type="unfinished">saturday</translation>
+    </message>
+    <message>
+        <source>sunday</source>
+        <translation type="unfinished">sunday</translation>
+    </message>
+</context>
+</TS>

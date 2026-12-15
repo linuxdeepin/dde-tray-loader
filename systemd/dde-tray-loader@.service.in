@@ -1,0 +1,28 @@
+[Unit]
+Description=DDE Tray Plugin Loader (%i)
+Documentation=https://github.com/linuxdeepin/dde-tray-loader
+# The target binds our lifetime to the dock and propagates its restarts.
+# The target waits for dock activation. Require its successful activation so a
+# failed dock start cannot launch loaders against a missing compositor.
+Requires=dde-tray-loader.target
+PartOf=dde-tray-loader.target
+After=dde-tray-loader.target
+# Match the former dock supervisor: one initial start and at most five crash
+# retries per dock lifetime. dde-shell@DDE.service resets this counter on start.
+StartLimitIntervalSec=infinity
+StartLimitBurst=6
+
+[Service]
+Type=simple
+# Resolve the group once in the loader; empty groups exit successfully.
+ExecStart=@CMAKE_INSTALL_FULL_LIBEXECDIR@/trayplugin-loader --group %i -platform wayland
+# Normal exits (including nonzero codes) and explicit TERM/KILL do not restart.
+Restart=on-abnormal
+RestartPreventExitStatus=SIGTERM SIGKILL
+# systemd treats them as crashes.
+RestartForceExitStatus=SIGHUP SIGINT SIGPIPE
+RestartSec=1s
+Slice=session.slice
+# The loader connects to the dock's internal dockplugin compositor; it must
+# not pick up the outer session compositor configuration.
+UnsetEnvironment=DDE_CURRENT_COMPOSITOR

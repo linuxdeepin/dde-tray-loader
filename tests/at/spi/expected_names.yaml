@@ -1,0 +1,87 @@
+# SPDX-FileCopyrightText: 2026 UnionTech Software Technology Co., Ltd.
+# SPDX-License-Identifier: LGPL-3.0-or-later
+
+version: '1.0'
+widgets:
+- variable: m_switchBtn
+  type: Dtk::Widget::DSwitchButton *
+  object_name: SwitchBtn
+  source_file: plugins/dde-dock/common/commonapplet.cpp
+  class_name: CommonApplet
+  line: 34
+- variable: m_disConnectBtn
+  type: CommonTextButton *
+  object_name: DisConnectBtn
+  source_file: plugins/dde-dock/common/pluginitemdelegate.cpp
+  class_name: PluginItemWidget
+  line: 128
+- variable: m_weekWidget
+  type: CWeekWidget *
+  object_name: WeekWidget
+  source_file: plugins/dde-dock/datetime/calendar/sidebarcalendarwidget.cpp
+  class_name: SidebarCalendarWidget
+  line: 99
+- variable: m_bakTodayBtn
+  type: DCommandLinkButton *
+  object_name: BakTodayBtn
+  source_file: plugins/dde-dock/datetime/calendar/sidebarcalendarwidget.cpp
+  class_name: SidebarCalendarWidget
+  line: 113
+- variable: m_menu
+  type: QMenu *
+  object_name: Menu
+  source_file: plugins/dde-dock/keyboard-layout/dbusadaptors.cpp
+  class_name: DBusAdaptors
+  line: 74
+- variable: m_addLayoutAction
+  type: QAction *
+  object_name: AddLayoutAction
+  source_file: plugins/dde-dock/keyboard-layout/dbusadaptors.cpp
+  class_name: DBusAdaptors
+  line: 75
+- variable: m_menu
+  type: QMenu *
+  object_name: Menu
+  source_file: src/loader/pluginitem.cpp
+  class_name: PluginItem
+  line: 74
+- variable: m_unDockAction
+  type: QAction *
+  object_name: UnDockAction
+  source_file: src/loader/pluginitem.cpp
+  class_name: PluginItem
+  line: 82
+- variable: m_onDockAction
+  type: QAction *
+  object_name: OnDockAction
+  source_file: src/loader/quickpluginitem.cpp
+  class_name: QuickPluginItem
+  line: 32
+- variable: button
+  type: SidebarCalendarKeyButton *
+  object_name: calendardatebutton
+  source_file: plugins/dde-dock/datetime/calendar/sidebarcalendarwidget.cpp
+  class_name: SidebarCalendarWidget
+  line: 122
+- variable: titleWidget
+  type: QToolButton *
+  object_name: menutitle
+  source_file: plugins/libdbusmenuqt/dbusmenuimporter.cpp
+  class_name: ''
+  line: 58
+qml_elements:
+- element_type: Item
+  id: root
+  accessible_id: MusicCard
+  accessible_role: ''
+  source_file: plugins/dde-dock/media/resources/qml/MusicCard.qml
+  parent_type: ''
+  line: 10
+- element_type: Item
+  id: button
+  accessible_id: MusicActionButton
+  accessible_role: ''
+  source_file: plugins/dde-dock/media/resources/qml/MusicCard.qml
+  parent_type: ''
+  line: 51
+transient_elements: []

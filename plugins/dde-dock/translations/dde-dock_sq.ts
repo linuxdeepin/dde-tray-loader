@@ -1,0 +1,512 @@
+<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="sq">
+<context>
+    <name>AirplaneModeItem</name>
+    <message>
+        <source>Airplane mode enabled</source>
+        <translation>Mënyra aeroplan e aktivizuar</translation>
+    </message>
+    <message>
+        <source>Airplane mode disabled</source>
+        <translation>Mënyra aeroplan e çaktivizuar</translation>
+    </message>
+    <message>
+        <source>Disable</source>
+        <translation>Çaktivizoje</translation>
+    </message>
+    <message>
+        <source>Enable</source>
+        <translation>Aktivizoje</translation>
+    </message>
+    <message>
+        <source>Airplane Mode</source>
+        <translation>Mënyra Aeroplan</translation>
+    </message>
+    <message>
+        <source>Airplane mode settings</source>
+        <translation>Rregullime mënyre Aeroplan</translation>
+    </message>
+</context>
+<context>
+    <name>AirplaneModePlugin</name>
+    <message>
+        <source>Airplane Mode</source>
+        <translation>Mënyra Aeroplan</translation>
+    </message>
+</context>
+<context>
+    <name>CWeekWidget</name>
+    <message>
+        <source>Sun</source>
+        <translation>Die</translation>
+    </message>
+    <message>
+        <source>Mon</source>
+        <translation>Hën</translation>
+    </message>
+    <message>
+        <source>Tue</source>
+        <translation>Mar</translation>
+    </message>
+    <message>
+        <source>Wed</source>
+        <translation>Mër</translation>
+    </message>
+    <message>
+        <source>Thu</source>
+        <translation>Enj</translation>
+    </message>
+    <message>
+        <source>Fri</source>
+        <translation>Pre</translation>
+    </message>
+    <message>
+        <source>Sat</source>
+        <translation>Sht</translation>
+    </message>
+</context>
+<context>
+    <name>DBusAdaptors</name>
+    <message>
+        <source>Add keyboard layout</source>
+        <translation>Shtoni skemë tastiere</translation>
+    </message>
+</context>
+<context>
+    <name>DatetimePlugin</name>
+    <message>
+        <source>Datetime</source>
+        <translation>Datë dhe kohë</translation>
+    </message>
+    <message>
+        <source>12-hour time</source>
+        <translation>orë 12-orëshe</translation>
+    </message>
+    <message>
+        <source>24-hour time</source>
+        <translation>orë 24-orëshe</translation>
+    </message>
+    <message>
+        <source>Time settings</source>
+        <translation>Rregullime kohe</translation>
+    </message>
+    <message>
+        <source>Open the calendar</source>
+        <translation>Hape kalendarin</translation>
+    </message>
+</context>
+<context>
+    <name>DndModeItem</name>
+    <message>
+        <source>DND Mode</source>
+        <translation>Mënyrë DND</translation>
+    </message>
+    <message>
+        <source>DND mode settings</source>
+        <translation>Rregullime mënyre DND</translation>
+    </message>
+    <message>
+        <source>Disable</source>
+        <translation>Çaktivizoje</translation>
+    </message>
+    <message>
+        <source>Enable</source>
+        <translation>Aktivizoje</translation>
+    </message>
+    <message>
+        <source>DND mode enabled</source>
+        <translation>Mënyra DND e aktivizuar</translation>
+    </message>
+    <message>
+        <source>DND mode disabled</source>
+        <translation>Mënyra DND e çaktivizuar</translation>
+    </message>
+</context>
+<context>
+    <name>DndModePlugin</name>
+    <message>
+        <source>DND Mode</source>
+        <translation>Mënyrë DND</translation>
+    </message>
+</context>
+<context>
+    <name>MediaController</name>
+    <message>
+        <source>Not playing</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>Muzikë</translation>
+    </message>
+</context>
+<context>
+    <name>NotificationPlugin</name>
+    <message>
+        <source>No messages</source>
+        <translation>S’ka mesazhe</translation>
+    </message>
+    <message>
+        <source>Notification settings</source>
+        <translation>Rregullime njoftimesh</translation>
+    </message>
+    <message>
+        <source>Notifications</source>
+        <translation>Njoftim</translation>
+    </message>
+    <message>
+        <source>Turn off DND mode</source>
+        <translation>Çaktivizo mënyrën DND</translation>
+    </message>
+    <message>
+        <source>Turn on DND mode</source>
+        <translation>Aktivizo mënyrën DND</translation>
+    </message>
+    <message>
+        <source>Notification</source>
+        <translation>Njoftim</translation>
+    </message>
+</context>
+<context>
+    <name>OnboardPlugin</name>
+    <message>
+        <source>Onboard</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Rregullime</translation>
+    </message>
+</context>
+<context>
+    <name>PerformanceModeController</name>
+    <message>
+        <source>High Performance</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Balanced</source>
+        <translation>E baraspeshuar</translation>
+    </message>
+    <message>
+        <source>Power Saver</source>
+        <translation>Kursyes Energjie</translation>
+    </message>
+    <message>
+        <source>Balance Performance</source>
+        <translation type="unfinished"/>
+    </message>
+</context>
+<context>
+    <name>PluginItemWidget</name>
+    <message>
+        <source>Disconnect</source>
+        <translation>Shkëputu</translation>
+    </message>
+</context>
+<context>
+    <name>PowerApplet</name>
+    <message>
+        <source>Power</source>
+        <translation>Energji</translation>
+    </message>
+</context>
+<context>
+    <name>PowerPlugin</name>
+    <message>
+        <source>Power settings</source>
+        <translation>Rregullime energjie</translation>
+    </message>
+    <message>
+        <source>Capacity %1, %2 min remaining</source>
+        <translation>Kapacitet %1, edhe %2m</translation>
+    </message>
+    <message>
+        <source>Capacity %1, %2 hr %3 min remaining</source>
+        <translation>Kapacitet %1, edhe %2h e %3m</translation>
+    </message>
+    <message>
+        <source>Charging %1, %2 min until full</source>
+        <translation>Po ngarkohet %1, edhe %2m, deri sa të jetë plot</translation>
+    </message>
+    <message>
+        <source>Charging %1, %2 hr %3 min until full</source>
+        <translation>Po ngarkohet %1, edhe %2h e %3m, deri sa të jetë plot</translation>
+    </message>
+    <message>
+        <source>Capacity %1</source>
+        <translation>Kapacitet %1</translation>
+    </message>
+    <message>
+        <source>Charging %1</source>
+        <translation>Po ngarkohet %1</translation>
+    </message>
+    <message>
+        <source>Capacity %1 ...</source>
+        <translation>Kapacitet %1…</translation>
+    </message>
+    <message>
+        <source>Capacity %1, fully charged</source>
+        <translation>Kapacitet %1, plotësisht e ngarkuar</translation>
+    </message>
+    <message>
+        <source>Capacity %1, not charging</source>
+        <translation>Kapacitet %1, s’po ngarkohet</translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation>Bateri</translation>
+    </message>
+    <message>
+        <source>Charging, calculating estimated charging time</source>
+        <translation>Ngarkim, po llogaritet kohë e përafërt ngarkimi</translation>
+    </message>
+    <message>
+        <source>Calculating remaining usage time</source>
+        <translation>Po llogaritet kohë përdorimi e mbetur</translation>
+    </message>
+    <message>
+        <source>%1 min remaining</source>
+        <translation>Edhe %1m</translation>
+    </message>
+    <message>
+        <source>%1 hr %2 min remaining</source>
+        <translation>Edhe %1h %2m</translation>
+    </message>
+    <message>
+        <source>Not charging</source>
+        <translation>S’po ngarkohet</translation>
+    </message>
+    <message>
+        <source>Fully charged</source>
+        <translation>Plotësisht e ngarkuar</translation>
+    </message>
+    <message>
+        <source>Charging, %1 min until full</source>
+        <translation>Po ngarkohet, %1m, deri sa të jetë plot</translation>
+    </message>
+    <message>
+        <source>Charging, %1 hr %2 min until full</source>
+        <translation>Po ngarkohet, %1h e %2m, deri sa të jetë plot</translation>
+    </message>
+    <message>
+        <source>Capacity %1, %2 hr remaining</source>
+        <translation>Kapacitet %1, edhe %2h</translation>
+    </message>
+    <message>
+        <source>%1 hr remaining</source>
+        <translation>Edhe %1h</translation>
+    </message>
+    <message>
+        <source>Charging %1, %2 hr until full</source>
+        <translation>Po ngarkohet %1, edhe %2h, deri sa të jetë plot</translation>
+    </message>
+    <message>
+        <source>Charging, %1 hr until full</source>
+        <translation>Po ngarkohet, %1h, deri sa të jetë plot</translation>
+    </message>
+    <message>
+        <source>Capacity %1, charging protection active</source>
+        <translation>Kapacitet %1, mbrojtje ngarkimi aktive</translation>
+    </message>
+    <message>
+        <source>Charging protection active</source>
+        <translation>Mbrojtje ngarkimi aktive</translation>
+    </message>
+</context>
+<context>
+    <name>PowerStatusWidget</name>
+    <message>
+        <source>Power settings</source>
+        <translation>Rregullime energjie</translation>
+    </message>
+</context>
+<context>
+    <name>QuickPanelWidget</name>
+    <message>
+        <source>Music</source>
+        <translation>Muzikë</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>E panjohur</translation>
+    </message>
+</context>
+<context>
+    <name>ShutdownPlugin</name>
+    <message>
+        <source>Shut down</source>
+        <translation>Fike</translation>
+    </message>
+    <message>
+        <source>Suspend</source>
+        <translation>Pezulloje</translation>
+    </message>
+    <message>
+        <source>Hibernate</source>
+        <translation>Plogështoje</translation>
+    </message>
+    <message>
+        <source>Lock</source>
+        <translation>Kyçe</translation>
+    </message>
+    <message>
+        <source>Log out</source>
+        <translation>Dilni</translation>
+    </message>
+    <message>
+        <source>Power settings</source>
+        <translation>Rregullime energjie</translation>
+    </message>
+    <message>
+        <source>Reboot</source>
+        <translation>Rinisu</translation>
+    </message>
+    <message>
+        <source>Update and Shut Down</source>
+        <translation>Përditësoje dhe Fiku</translation>
+    </message>
+    <message>
+        <source>Update and Reboot</source>
+        <translation>Përditësoje dhe Rinisu</translation>
+    </message>
+    <message>
+        <source>Shut Down</source>
+        <translation>Fiku</translation>
+    </message>
+    <message>
+        <source>Switch user</source>
+        <translation>Ndërroni përdorues</translation>
+    </message>
+</context>
+<context>
+    <name>SidebarCalendarWidget</name>
+    <message>
+        <source>Today</source>
+        <translation>Sot</translation>
+    </message>
+    <message>
+        <source>Lunar</source>
+        <translation>Hënor</translation>
+    </message>
+    <message>
+        <source>y</source>
+        <translation>v</translation>
+    </message>
+    <message>
+        <source>m</source>
+        <translation>m</translation>
+    </message>
+    <message>
+        <source>d</source>
+        <translation>d</translation>
+    </message>
+    <message>
+        <source>Monday</source>
+        <translation>E hënë</translation>
+    </message>
+    <message>
+        <source>Tuesday</source>
+        <translation>E martë</translation>
+    </message>
+    <message>
+        <source>Wednesday</source>
+        <translation>E mërkurë</translation>
+    </message>
+    <message>
+        <source>Thursday</source>
+        <translation>E enjte</translation>
+    </message>
+    <message>
+        <source>Friday</source>
+        <translation>E premte</translation>
+    </message>
+    <message>
+        <source>Saturday</source>
+        <translation>E shtunë</translation>
+    </message>
+    <message>
+        <source>Sunday</source>
+        <translation>E diel</translation>
+    </message>
+    <message>
+        <source>Jan</source>
+        <translation>Jan</translation>
+    </message>
+    <message>
+        <source>Feb</source>
+        <translation>Shk</translation>
+    </message>
+    <message>
+        <source>Mar</source>
+        <translation>Mar</translation>
+    </message>
+    <message>
+        <source>Apr</source>
+        <translation>Pri</translation>
+    </message>
+    <message>
+        <source>May</source>
+        <translation>Maj</translation>
+    </message>
+    <message>
+        <source>Jun</source>
+        <translation>Qer</translation>
+    </message>
+    <message>
+        <source>Jul</source>
+        <translation>Kor</translation>
+    </message>
+    <message>
+        <source>Aug</source>
+        <translation>Gus</translation>
+    </message>
+    <message>
+        <source>Sept</source>
+        <translation>Sht</translation>
+    </message>
+    <message>
+        <source>Oct</source>
+        <translation>Tet</translation>
+    </message>
+    <message>
+        <source>Nov</source>
+        <translation>Nën</translation>
+    </message>
+    <message>
+        <source>Dec</source>
+        <translation>Dhj</translation>
+    </message>
+    <message>
+        <source>Open the calendar</source>
+        <translation>Hape kalendarin</translation>
+    </message>
+    <message>
+        <source>monday</source>
+        <translation>e hënë</translation>
+    </message>
+    <message>
+        <source>tuesday</source>
+        <translation>e martë</translation>
+    </message>
+    <message>
+        <source>wednesday</source>
+        <translation>e mërkurë</translation>
+    </message>
+    <message>
+        <source>thursday</source>
+        <translation>e enjte</translation>
+    </message>
+    <message>
+        <source>friday</source>
+        <translation>e premte</translation>
+    </message>
+    <message>
+        <source>saturday</source>
+        <translation>e shtunë</translation>
+    </message>
+    <message>
+        <source>sunday</source>
+        <translation>e diel</translation>
+    </message>
+</context>
+</TS>
