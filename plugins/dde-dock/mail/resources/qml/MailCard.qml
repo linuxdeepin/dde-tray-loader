@@ -5,7 +5,7 @@
 // 任务栏时尚模式邮件卡片（MVP）：
 //   - 图标右上角红色未读数角标（>99 显示 99+），同步异常时右下角警告角标；
 //   - 正文展示最新未读邮件主题与发件人；无未读/异常时展示对应状态文案；
-//   - 任务栏高度较低（卡片高度 < 28）时退化为单行主信息；
+//   - 任务栏高度较低（卡片高度 < 34，即 dock 拖到最低时的 31px）时退化为单行主信息；
 //   - 单击打开统信邮箱；hover 不改变卡片内容（由卡片框架绘制通用边框）。
 
 import QtQuick 2.15
@@ -33,12 +33,26 @@ Item {
     readonly property int unreadCount: mailController.unreadCount
     readonly property string badgeText: unreadCount > 99 ? "99+" : unreadCount.toString()
 
-    // ── 布局度量：图标跟随任务栏高度 24-32px；高度 < 28 退化为单行 ──
-    readonly property bool compact: height > 0 && height < 28
-    readonly property int iconSize: Math.max(24, Math.min(32, Math.round(height * 0.8)))
+    // ── 布局度量：图标与边距对齐 media 卡片口径 ──
+    // dock 最小 dockSize=37 → 卡片最小 31px，阈值需覆盖 31 才能切单行
+    readonly property bool compact: height > 0 && height < 34
+    // 先算内容区（上下各内缩 16%、最少 4px），图标取内容区 86%，范围 22-34px
+    readonly property int contentHeight: {
+        const cardHeight = Math.max(30, height)
+        const inset = Math.max(4, Math.round(cardHeight * 0.16))
+        return Math.max(24, cardHeight - inset * 2)
+    }
+    readonly property int iconSize: Math.max(22, Math.min(34, Math.round(contentHeight * 0.86)))
+    // 左边距跟随图标的垂直留白（同 media），封顶 8px
+    readonly property int sideMargin: Math.max(0, Math.min(8, Math.floor((height - iconSize) / 2)))
+    // 行高约 1.5×字号+1px，两行超出卡片会被裁掉，故按可用高度反推字号
+    readonly property int textAreaHeight: Math.max(0, height - 4)
+    readonly property int textSizeBudget: Math.max(0, Math.floor((textAreaHeight - 1) / 1.5))
     readonly property int mainSize: compact ? Math.max(10, Math.min(13, Math.round(height * 0.45)))
-                                            : Math.max(11, Math.min(14, Math.round(height * 0.33)))
-    readonly property int subSize: Math.max(9, Math.min(12, Math.round(height * 0.27)))
+                                            : Math.max(9, Math.min(14, Math.min(Math.round(height * 0.33),
+                                                                                Math.floor(textSizeBudget * 0.6))))
+    readonly property int subSize: Math.max(8, Math.min(12, Math.min(Math.round(height * 0.27),
+                                                                      textSizeBudget - mainSize)))
 
     // ── 文案组装（外部邮件文本已在控制器侧清洗，这里仅按状态选择） ──
     readonly property string mainText: {
@@ -67,10 +81,16 @@ Item {
 
     RowLayout {
         anchors.left: parent.left
-        anchors.leftMargin: 2
+        // 与 media 卡片一致：左边距跟随图标垂直留白，不再写死 5px
+        anchors.leftMargin: root.sideMargin
         anchors.right: parent.right
         anchors.rightMargin: 8
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        // 文本块可贴近边饰带，图标由 Layout 自行垂直居中
+        anchors.topMargin: 2
+        anchors.bottomMargin: 2
+        // 未读角标向右溢出 6px，间距需预留否则会压到主题文字
         spacing: 8
 
         // 图标 + 角标
