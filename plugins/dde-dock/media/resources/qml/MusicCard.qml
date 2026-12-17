@@ -11,6 +11,9 @@ Item {
     id: root
     Accessible.id: "MusicCard"
 
+    Accessible.name: qsTr("Music Card")
+    Accessible.role: Accessible.Pane
+
     implicitWidth: 190
     implicitHeight: 40
 
