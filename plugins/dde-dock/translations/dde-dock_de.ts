@@ -310,7 +310,7 @@
     </message>
     <message>
         <source>Charging protection active</source>
-        <translation type="unfinished"/>
+        <translation>Ladeschutz aktiviert</translation>
     </message>
 </context>
 <context>
