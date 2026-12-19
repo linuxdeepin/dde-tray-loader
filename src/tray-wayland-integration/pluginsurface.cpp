@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "plugin.h"
+#include "constants.h"
 #include "pluginsurface_p.h"
 #include "pluginmanagerintegration_p.h"
 
@@ -13,8 +14,19 @@
 #include <QWidget>
 #include <QEvent>
 #include <QtWaylandClient/private/qwaylandwindow_p.h>
+#include <QtWaylandClient/private/qwaylandscreen_p.h>
 
 namespace Plugin {
+
+static QScreen *screenForOutput(wl_output *output)
+{
+    for (auto screen : QGuiApplication::screens()) {
+        auto native = dynamic_cast<QtWaylandClient::QWaylandScreen *>(screen->handle());
+        if (native && native->output() == output)
+            return screen;
+    }
+    return nullptr;
+}
 
 class NullHandleGuard : public QObject {
 public:
@@ -65,6 +77,7 @@ protected:
 PluginSurface::PluginSurface(PluginManagerIntegration *manager, QtWaylandClient::QWaylandWindow *window)
     : QtWaylandClient::QWaylandShellSurface(window)
     , QtWayland::plugin()
+    , m_manager(manager)
     , m_plugin(EmbedPlugin::get(window->window()))
     , m_window(window->window())
 {
@@ -103,7 +116,8 @@ PluginSurface::PluginSurface(PluginManagerIntegration *manager, QtWaylandClient:
 
     connect(m_plugin, &EmbedPlugin::closeQuickPanel, this, [this] {
         qDebug() << "send close popup signal";
-        close_quick_panel();
+        if (auto output = m_origin.output())
+            close_quick_panel(output, m_origin.serial);
     });
 }
 
@@ -118,16 +132,26 @@ void PluginSurface::plugin_close()
     m_window->close();
 }
 
-void PluginSurface::plugin_geometry(int32_t x, int32_t y, int32_t width, int32_t height)
+void PluginSurface::plugin_geometry(wl_output *output, uint32_t serial, int32_t x, int32_t y, int32_t width, int32_t height)
 {
+    if (serial) {
+        m_origin = {screenForOutput(output), this, serial, QPoint(x, y)};
+        m_manager->rememberInput(m_plugin->pluginId(), m_plugin->itemKey(), m_origin);
+        m_plugin->setPluginPos(m_origin.position);
+        return;
+    }
     QRect rect(x, y, width, height);
     if (width <= 0)
         rect.setWidth(m_window->width());
     if (height <= 0)
         rect.setHeight(m_window->height());
 
-    m_plugin->setPluginPos(QPoint(x, y));
-    Q_EMIT m_plugin->eventGeometry(rect);
+    if (!m_origin.serial)
+        m_plugin->setPluginPos(QPoint(x, y));
+    if (m_layoutSize != rect.size()) {
+        m_layoutSize = rect.size();
+        Q_EMIT m_plugin->eventGeometry(rect);
+    }
 }
 
 void PluginSurface::plugin_margin(int32_t spacing)
@@ -149,7 +173,23 @@ PluginPopupSurface::PluginPopupSurface(PluginManagerIntegration *manager, QtWayl
     , m_window(window->window())
     , m_dirtyTimer(new QTimer(this))
 {
-    init(manager->create_popup_at(m_popup->pluginId(), m_popup->itemKey(), m_popup->popupType(), m_popup->x(), m_popup->y(), window->wlSurface()));
+    // Snapshot the action before dispatching any deferred configure or
+    // position changes. A submenu inherits its parent's immutable origin.
+    const auto key = m_popup->popupType() == PluginPopup::PopupTypeEmbed ? Dock::QUICK_ITEM_KEY : m_popup->itemKey();
+    m_origin = manager->inputFor(m_popup->pluginId(), key);
+    struct ::plugin_popup *parentPopup = nullptr;
+    if (auto parent = m_window->transientParent()) {
+        auto wayland = dynamic_cast<QtWaylandClient::QWaylandWindow *>(parent->handle());
+        auto popup = wayland ? qobject_cast<PluginPopupSurface *>(wayland->shellSurface()) : nullptr;
+        if (popup) {
+            parentPopup = popup->object();
+            m_origin = popup->m_origin;
+            m_origin.position = popup->m_popup->pluginPos();
+        }
+    }
+    const QPoint offset = QPoint(m_popup->x(), m_popup->y()) - m_origin.position;
+    init(manager->create_popup_at(m_popup->pluginId(), m_popup->itemKey(), m_popup->popupType(),
+                                  offset.x(), offset.y(), m_origin.output(), m_origin.serial, parentPopup, window->wlSurface()));
 
     // merge multi signal of position changed to one.
     m_dirtyTimer->setInterval(0);
@@ -167,7 +207,7 @@ PluginPopupSurface::PluginPopupSurface(PluginManagerIntegration *manager, QtWayl
     connect(m_popup, &PluginPopup::xChanged, this, &PluginPopupSurface::dirtyPosition);
     connect(m_popup, &PluginPopup::yChanged, this, &PluginPopupSurface::dirtyPosition);
     connect(m_dirtyTimer, &QTimer::timeout, this, [this]{
-        set_position(m_popup->x(), m_popup->y());
+        set_position(m_popup->x() - m_origin.position.x(), m_popup->y() - m_origin.position.y());
     });
 
     connect(m_popup, &PluginPopup::requestSetCursor, this, [this](int cursorShape) {
@@ -216,8 +256,15 @@ void PluginPopupSurface::plugin_popup_close()
     }, Qt::QueuedConnection);
 }
 
-void PluginPopupSurface::plugin_popup_geometry(int32_t x, int32_t y, int32_t width, int32_t height)
+void PluginPopupSurface::plugin_popup_geometry(wl_output *output, int32_t x, int32_t y, int32_t width, int32_t height)
 {
+    auto screen = screenForOutput(output);
+    if (!screen)
+        return;
+    if (m_window->screen() != screen)
+        m_window->setScreen(screen);
+    x += m_origin.position.x();
+    y += m_origin.position.y();
     auto plugin = PluginPopup::get(m_window);
     auto rect = QRect(x, y, width, height);
     if (rect.width() <= 0)

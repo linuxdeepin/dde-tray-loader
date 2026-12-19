@@ -13,9 +13,35 @@
 #include <QMenu>
 #include <qwayland-plugin-manager-v1.h>
 #include <QtWaylandClient/private/qwaylandwindow_p.h>
+#include <QtWaylandClient/private/qwaylandscreen_p.h>
 #include <wayland-client-protocol.h>
 
 namespace Plugin {
+wl_output *InputOrigin::output() const
+{
+    if (!screen || !source)
+        return nullptr;
+    auto native = dynamic_cast<QtWaylandClient::QWaylandScreen *>(screen->handle());
+    return native ? native->output() : nullptr;
+}
+
+void PluginManagerIntegration::rememberInput(const QString &plugin, const QString &key, const InputOrigin &origin)
+{
+    const auto id = qMakePair(plugin, key);
+    if (m_inputs.value(id).source != origin.source) {
+        connect(origin.source, &QObject::destroyed, this, [this, id] {
+            if (!m_inputs.value(id).source)
+                m_inputs.remove(id);
+        });
+    }
+    m_inputs.insert(id, origin);
+}
+
+InputOrigin PluginManagerIntegration::inputFor(const QString &plugin, const QString &key) const
+{
+    return m_inputs.value(qMakePair(plugin, key));
+}
+
 PluginManagerIntegration::PluginManagerIntegration()
     : QWaylandShellIntegrationTemplate<PluginManagerIntegration>(1)
     , m_dockPosition(0)
@@ -64,7 +90,12 @@ static const wl_callback_listener xembedWindowMovedListener = {
 
 struct ::wl_callback *PluginManagerIntegration::moveXembedWindow(uint32_t xembedWinId, const QString &pluginId, const QString &itemKey)
 {
-    auto callback = move_xembed_window(xembedWinId, pluginId, itemKey);
+    const auto origin = inputFor(pluginId, itemKey);
+    if (!origin.output() || !origin.serial) {
+        xembedWindowMovedCallback();
+        return nullptr;
+    }
+    auto callback = move_xembed_window(xembedWinId, pluginId, itemKey, origin.output(), origin.serial);
     wl_callback_add_listener(callback, &xembedWindowMovedListener, this);
     return callback;
 }

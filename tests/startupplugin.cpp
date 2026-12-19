@@ -32,7 +32,7 @@ public:
 
     void init(PluginProxyInterface *) override
     {
-        if (qgetenv("WAYLAND_DISPLAY") != "dockplugin"
+        if (qgetenv("WAYLAND_DISPLAY") != "dockplugin-v2"
             || qgetenv("QT_WAYLAND_SHELL_INTEGRATION") != "plugin-shell"
             || qgetenv("DSG_APP_ID") != "org.deepin.dde.tray-loader"
             || qgetenv("QT_IM_MODULE") != "wayland")
