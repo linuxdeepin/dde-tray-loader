@@ -306,7 +306,7 @@
     </message>
     <message>
         <source>Capacity %1, charging protection active</source>
-        <translation type="unfinished"/>
+        <translation>Kapazität %1, Ladeschutz aktiviert</translation>
     </message>
     <message>
         <source>Charging protection active</source>
