@@ -117,7 +117,7 @@ int main(int argc, char *argv[], char *envp[])
     oldEnvs["QT_IM_MODULE"] = qgetenv("QT_IM_MODULE");
 
     qputenv("DSG_APP_ID", "org.deepin.dde.tray-loader");
-    qputenv("WAYLAND_DISPLAY", "dockplugin-v2");
+    qputenv("WAYLAND_DISPLAY", "dockplugin");
     qputenv("QT_WAYLAND_SHELL_INTEGRATION", "plugin-shell");
     qputenv("QT_WAYLAND_RECONNECT", "1");
     // Force native Wayland text_input protocol as the input method channel.
