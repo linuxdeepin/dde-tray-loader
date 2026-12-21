@@ -94,7 +94,7 @@ private:
     // drew its icon is not stuck disabled forever.
     void updateEnabledState();
 
-    [[nodiscard]] inline QPoint updateEmbedWindowPosForGetInputEvent();
+    [[nodiscard]] bool updateEmbedWindowPosForGetInputEvent(QPoint &position);
 
 protected:
     virtual bool eventFilter(QObject *watched, QEvent *event) override;
@@ -112,6 +112,7 @@ private:
 
     bool m_enabled;
     bool m_owned;
+    bool m_movePending = false;
     uint32_t m_windowId;
     xcb_window_t m_containerWid;
     QPixmap m_icon;
