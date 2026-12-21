@@ -132,11 +132,11 @@
     <name>MediaController</name>
     <message>
         <source>Not playing</source>
-        <translation type="unfinished"/>
+        <translation>No está reproduciendo</translation>
     </message>
     <message>
         <source>Music</source>
-        <translation type="unfinished"/>
+        <translation>Música</translation>
     </message>
 </context>
 <context>
@@ -200,7 +200,7 @@
     <name>PluginItemWidget</name>
     <message>
         <source>Disconnect</source>
-        <translation type="unfinished"/>
+        <translation>Desconectar</translation>
     </message>
 </context>
 <context>
