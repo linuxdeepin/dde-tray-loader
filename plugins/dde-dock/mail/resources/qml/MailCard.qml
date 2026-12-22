@@ -14,6 +14,8 @@ import org.deepin.dtk 1.0 as D
 
 Item {
     id: root
+    Accessible.id: "MailCard"
+    Accessible.role: Accessible.Pane
 
     implicitWidth: 200
     implicitHeight: 40
