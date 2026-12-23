@@ -152,75 +152,101 @@ MediaController::MediaController()
     connect(m_mediaMonitor, &MediaMonitor::mediaLost, this, &MediaController::removeMediaPath);
     connect(Dtk::Gui::DGuiApplicationHelper::instance()->applicationTheme(),
             &Dtk::Gui::DPlatformTheme::iconThemeNameChanged, this, &MediaController::appIconChanged);
+    // Some players briefly report Stopped while loading the next track.
+    m_stopTimer.setSingleShot(true);
+    m_stopTimer.setInterval(750);
+    connect(&m_stopTimer, &QTimer::timeout, this, [this] {
+        const QString status = m_mediaPlayer2->playbackStatus();
+        if (status == QStringLiteral("Playing") || status == QStringLiteral("Paused"))
+            updatePlayer(m_mediaPlayer2, status);
+        else
+            selectFallbackPlayer();
+    });
     m_mediaMonitor->init();
 }
 
 void MediaController::loadMediaPath(const QString &path)
 {
-    QDBusInterface propertiesInter(path,
-                                   QStringLiteral("/org/mpris/MediaPlayer2"),
-                                   QStringLiteral("org.freedesktop.DBus.Properties"),
-                                   QDBusConnection::sessionBus());
-    const QDBusPendingCall asyncCall = propertiesInter.asyncCall(QStringLiteral("Get"),
-                                                                 QStringLiteral("org.mpris.MediaPlayer2"),
-                                                                 QStringLiteral("CanShowInUI"));
-    auto *watcher = new QDBusPendingCallWatcher(asyncCall, this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this,
-            [this, path](QDBusPendingCallWatcher *watcher) {
+    if (m_players.contains(path))
+        return;
+
+    auto *player = new DBusMediaPlayer2(path, "/org/mpris/MediaPlayer2", QDBusConnection::sessionBus(), this);
+    m_players.insert(path, player);
+    auto *watcher = new QDBusPendingCallWatcher(requestPlayerProperty(player, QStringLiteral("CanShowInUI")), player);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, player](QDBusPendingCallWatcher *watcher) {
         const QDBusPendingReply<QDBusVariant> reply = *watcher;
         watcher->deleteLater();
-
-        const bool showInUI = reply.isError() ? true : reply.value().variant().toBool();
-        if (showInUI) {
-            finishLoadMediaPath(path);
+        if (m_players.value(player->service()) != player)
+            return;
+        if (!reply.isError() && !reply.value().variant().toBool()) {
+            removeMediaPath(player->service());
+            return;
         }
+
+        // Keep watching playback even after another player takes over the card.
+        m_playerOrder.prepend(player);
+        connect(player, &DBusMediaPlayer2::PlaybackStatusChanged, player,
+                [this, player](const QString &status) { updatePlayer(player, status); });
+        updatePlayer(player, player->playbackStatus());
     });
 }
 
-void MediaController::finishLoadMediaPath(const QString &path)
+void MediaController::updatePlayer(DBusMediaPlayer2 *player, const QString &status)
 {
-    DBusMediaPlayer2 *newMediaPlayer = new DBusMediaPlayer2(path, "/org/mpris/MediaPlayer2", QDBusConnection::sessionBus(), this);
+    if (m_players.value(player->service()) != player)
+        return;
 
+    const bool playing = status == QStringLiteral("Playing");
+    const bool paused = status == QStringLiteral("Paused");
+    if (player != m_mediaPlayer2) {
+        if (!playing && (m_mediaPlayer2 || !paused))
+            return;
+        activatePlayer(player);
+    }
+
+    if (playing || paused)
+        m_stopTimer.stop();
+    else if (!m_stopTimer.isActive())
+        m_stopTimer.start();
+    MediaModel::ref().setPlayState(playing);
+    Q_EMIT playingChanged(playing);
+}
+
+void MediaController::activatePlayer(DBusMediaPlayer2 *player)
+{
     const bool wasEmpty = !m_mediaPlayer2;
-    m_path = path;
-    MediaModel::ref().setPath(path);
-    // Use the service name while the display name is being resolved.
-    m_appName = playerIdentity(path);
-
-    // save paths
-    if (!m_mediaPaths.contains(path))
-        m_mediaPaths.append(path);
-
-    if (m_mediaPlayer2)
-        m_mediaPlayer2->deleteLater();
-
-    m_mediaPlayer2 = newMediaPlayer;
+    if (m_mediaPlayer2) {
+        disconnect(m_mediaPlayer2, nullptr, this, nullptr);
+        disconnect(m_mediaPlayer2, nullptr, &MediaModel::ref(), nullptr);
+    }
+    m_mediaPlayer2 = player;
+    m_playerOrder.removeOne(player);
+    m_playerOrder.append(player);
+    m_path = player->service();
+    MediaModel::ref().setPath(m_path);
+    m_appName = playerIdentity(m_path);
     setAppIcon({});
-    fetchPlayerInfo(newMediaPlayer);
+    fetchPlayerInfo(player);
 
-    connect(m_mediaPlayer2, &DBusMediaPlayer2::MetadataChanged, this, &MediaController::onMetaDataChanged);
-    connect(m_mediaPlayer2, &DBusMediaPlayer2::PlaybackStatusChanged, this, &MediaController::onPlaybackStatusChanged);
-    connect(m_mediaPlayer2, &DBusMediaPlayer2::CanControlChanged, &MediaModel::ref(), &MediaModel::onCanControlChanged);
-    connect(m_mediaPlayer2, &DBusMediaPlayer2::CanGoNextChanged, this, [this] {
+    connect(player, &DBusMediaPlayer2::MetadataChanged, this, &MediaController::onMetaDataChanged);
+    connect(player, &DBusMediaPlayer2::CanControlChanged, &MediaModel::ref(), &MediaModel::onCanControlChanged);
+    connect(player, &DBusMediaPlayer2::CanGoNextChanged, this, [this] {
         Q_EMIT canGoNextChanged(canGoNext());
     });
-    connect(m_mediaPlayer2, &DBusMediaPlayer2::CanGoPreviousChanged, this, [this] {
+    connect(player, &DBusMediaPlayer2::CanGoPreviousChanged, this, [this] {
         Q_EMIT canGoPreviousChanged(canGoPrevious());
     });
-    connect(m_mediaPlayer2, &DBusMediaPlayer2::CanControlChanged, this, [this] {
+    connect(player, &DBusMediaPlayer2::CanControlChanged, this, [this] {
         Q_EMIT canTogglePlaybackChanged(canTogglePlayback());
     });
-    connect(m_mediaPlayer2, &DBusMediaPlayer2::CanPlayChanged, this, [this] {
+    connect(player, &DBusMediaPlayer2::CanPlayChanged, this, [this] {
         Q_EMIT canTogglePlaybackChanged(canTogglePlayback());
     });
-    connect(m_mediaPlayer2, &DBusMediaPlayer2::CanPauseChanged, this, [this] {
+    connect(player, &DBusMediaPlayer2::CanPauseChanged, this, [this] {
         Q_EMIT canTogglePlaybackChanged(canTogglePlayback());
     });
 
-    syncPlayerProperties();
     onMetaDataChanged();
-    onPlaybackStatusChanged();
-
     if (wasEmpty)
         Q_EMIT mediaAcquired();
 }
@@ -295,29 +321,42 @@ void MediaController::onMetaDataChanged()
     syncPlayerProperties();
 }
 
-void MediaController::onPlaybackStatusChanged()
-{
-    if (!m_mediaPlayer2)
-        return;
-    const QString &stat = m_mediaPlayer2->playbackStatus();
-    const bool playing = stat == "Playing";
-    MediaModel::ref().setPlayState(playing);
-    Q_EMIT playingChanged(playing);
-}
-
 void MediaController::removeMediaPath(const QString &path)
 {
-    m_mediaPaths.removeOne(path);
-
-    if (m_path != path || !m_mediaPlayer2)
+    auto *player = m_players.take(path);
+    if (!player)
         return;
+    m_playerOrder.removeOne(player);
+    player->deleteLater();
+    if (player == m_mediaPlayer2)
+        selectFallbackPlayer();
+}
 
-    if (!m_mediaPaths.isEmpty()) {
-         loadMediaPath(m_mediaPaths.last());
-         return;
+void MediaController::selectFallbackPlayer()
+{
+    m_stopTimer.stop();
+    // Prefer a playing source, then the most recently selected paused source.
+    DBusMediaPlayer2 *fallback = nullptr;
+    for (auto it = m_playerOrder.crbegin(); it != m_playerOrder.crend(); ++it) {
+        auto *player = *it;
+        if (player == m_mediaPlayer2)
+            continue;
+        const QString status = player->playbackStatus();
+        if (status == QStringLiteral("Playing")) {
+            fallback = player;
+            break;
+        }
+        if (!fallback && status == QStringLiteral("Paused"))
+            fallback = player;
+    }
+    if (fallback) {
+        activatePlayer(fallback);
+        updatePlayer(fallback, fallback->playbackStatus());
+        return;
     }
 
-    m_mediaPlayer2->deleteLater();
+    disconnect(m_mediaPlayer2, nullptr, this, nullptr);
+    disconnect(m_mediaPlayer2, nullptr, &MediaModel::ref(), nullptr);
     m_mediaPlayer2 = nullptr;
     m_path.clear();
     MediaModel::ref().setPath(QString());
@@ -374,11 +413,8 @@ void MediaController::play()
 
 bool MediaController::isWorking() const
 {
-    if (!m_mediaPlayer2)
-        return false;
-
-    const QString status = m_mediaPlayer2->playbackStatus();
-    return status == QLatin1String("Playing") || status == QLatin1String("Paused");
+    // Keep the current card visible until the stop timer resolves the selection.
+    return m_mediaPlayer2 != nullptr;
 }
 
 void MediaController::syncPlayerProperties()
