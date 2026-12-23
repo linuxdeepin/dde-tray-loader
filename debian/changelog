@@ -1,3 +1,9 @@
+dde-tray-loader (2.0.44.1) unstable; urgency=medium
+
+  * fix: run tray lock commands without Bash
+
+ -- xujin <xujin@uniontech.com>  Wed, 23 Dec 2026 15:57:27 +0800
+
 dde-tray-loader (2.0.44) unstable; urgency=medium
 
   * fix: install the missing bluetooth DConfig meta file (#531)
