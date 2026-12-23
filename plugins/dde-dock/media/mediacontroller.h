@@ -10,6 +10,8 @@
 
 #include <QObject>
 #include <QDBusInterface>
+#include <QHash>
+#include <QTimer>
 
 class MediaController : public QObject
 {
@@ -64,10 +66,11 @@ public Q_SLOTS:
     void loadMediaPath(const QString &path);
     void removeMediaPath(const QString &path);
     void onMetaDataChanged();
-    void onPlaybackStatusChanged();
 
 private:
-    void finishLoadMediaPath(const QString &path);
+    void updatePlayer(DBusMediaPlayer2 *player, const QString &status);
+    void activatePlayer(DBusMediaPlayer2 *player);
+    void selectFallbackPlayer();
     void fetchPlayerInfo(DBusMediaPlayer2 *player);
     void fetchPlayerIdentity(DBusMediaPlayer2 *player);
     void setAppIcon(const QString &icon);
@@ -76,10 +79,12 @@ private:
 
 private:
     DBusMediaPlayer2 *m_mediaPlayer2;
+    QHash<QString, DBusMediaPlayer2 *> m_players;
     MediaMonitor *m_mediaMonitor;
 
     QString     m_path;
-    QStringList m_mediaPaths;
+    QList<DBusMediaPlayer2 *> m_playerOrder;
+    QTimer m_stopTimer;
     QString     m_appName;
     QString     m_appIcon;
 };
