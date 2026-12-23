@@ -14,6 +14,7 @@
 #include <DDBusSender>
 
 #include <QDBusInterface>
+#include <QDBusPendingReply>
 #include <QDBusReply>
 #include <QIcon>
 #include <QProcess>
@@ -41,6 +42,45 @@ const int FORCE_UPDATE = 1 << 2;
 
 DCORE_USE_NAMESPACE
 using namespace Dock;
+
+static void showLockScreenAfterUngrab()
+{
+    const QString setxkbmap = QStringLiteral("/usr/bin/setxkbmap");
+    QProcess query;
+    query.start(setxkbmap, {"-query"});
+    if (!query.waitForFinished() || query.exitStatus() != QProcess::NormalExit || query.exitCode() != 0)
+        return;
+
+    QStringList restoreOptions{"-option"};
+    const auto lines = query.readAllStandardOutput().split('\n');
+    for (const auto &line : lines) {
+        if (line.startsWith("options:")) {
+            const auto options = line.mid(sizeof("options:") - 1).trimmed();
+            if (!options.isEmpty())
+                restoreOptions << "-option" << QString::fromLatin1(options);
+            break;
+        }
+    }
+
+    if (QProcess::execute(setxkbmap, {"-option", "grab:break_actions"}) != 0)
+        return;
+
+    if (QProcess::execute("/usr/bin/xdotool", {"key", "XF86Ungrab"}) == 0) {
+        QDBusPendingReply<> reply = DDBusSender()
+            .service("org.deepin.dde.LockFront1")
+            .interface("org.deepin.dde.LockFront1")
+            .path("/org/deepin/dde/LockFront1")
+            .method("Show")
+            .call();
+        reply.waitForFinished();
+        if (reply.isError())
+            qCWarning(SHUTDOWN) << "Failed to request lock:" << reply.error().message();
+    }
+
+    // 先清空临时选项再恢复；即使后续命令失败也要恢复。
+    if (QProcess::execute(setxkbmap, restoreOptions) != 0)
+        qCWarning(SHUTDOWN) << "Failed to restore XKB options after requesting lock";
+}
 
 // 通过 logind D-Bus 接口判断当前 session 是否为远程会话
 // 插件进程由 systemd --user 单元拉起，session/self 解析不到图形会话，
@@ -356,7 +396,7 @@ void ShutdownPlugin::invokedMenuItem(const QString &itemKey, const QString &menu
 #endif
 
         } else {
-            QProcess::execute("bash -c \"originmap=$(setxkbmap -query | grep option | awk -F ' ' '{print $2}');/usr/bin/setxkbmap -option grab:break_actions&&/usr/bin/xdotool key XF86Ungrab&&dbus-send --print-reply --dest=org.deepin.dde.LockFront1 /org/deepin/dde/LockFront1 org.deepin.dde.LockFront1.Show&&setxkbmap -option $originmap\"");
+            showLockScreenAfterUngrab();
         }
     } else
         DDBusSender()
