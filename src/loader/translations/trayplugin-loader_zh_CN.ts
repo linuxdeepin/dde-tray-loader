@@ -12,7 +12,7 @@
     <message>
         <location filename="../quickpluginitem.cpp" line="160"/>
         <source>Remove from dock</source>
-        <translation>在任务栏上移除</translation>
+        <translation>从任务栏上移除</translation>
     </message>
     <message>
         <location filename="../quickpluginitem.cpp" line="160"/>
