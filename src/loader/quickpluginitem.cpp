@@ -117,6 +117,10 @@ QWidget *QuickPluginItem::centralWidget()
 {
     if (pluginsItemInterface()) {
         auto quickItem = pluginsItemInterface()->itemWidget(Dock::QUICK_ITEM_KEY);
+        if (quickItem) {
+            const QString displayName = pluginsItemInterface()->pluginDisplayName();
+            quickItem->setAccessibleName(displayName.isEmpty() ? pluginsItemInterface()->pluginName() : displayName);
+        }
         quickItem->setVisible(true);
         return quickItem;
     }
