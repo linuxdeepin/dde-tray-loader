@@ -5,6 +5,7 @@
 #pragma once
 
 #include "plugin.h"
+#include "pluginmanagerintegration_p.h"
 #include "qwayland-plugin-manager-v1.h"
 
 #include <QtWaylandClient/private/qwaylandshellsurface_p.h>
@@ -22,11 +23,14 @@ public:
 
 protected:
     virtual void plugin_close() override;
-    virtual void plugin_geometry(int32_t x, int32_t y, int32_t width, int32_t height) override;
+    virtual void plugin_geometry(wl_output *output, uint32_t serial, int32_t x, int32_t y, int32_t width, int32_t height) override;
     virtual void plugin_margin(int32_t spacing) override;
     virtual void plugin_raw_global_pos(int32_t x, int32_t y) override;
 
 private:
+    PluginManagerIntegration *m_manager;
+    InputOrigin m_origin;
+    QSize m_layoutSize;
     EmbedPlugin* m_plugin;
     QWindow* m_window;
 };
@@ -41,12 +45,13 @@ public:
 
 protected:
     virtual void plugin_popup_close() override;
-    virtual void plugin_popup_geometry(int32_t x, int32_t y, int32_t width, int32_t height) override;
+    virtual void plugin_popup_geometry(wl_output *output, int32_t x, int32_t y, int32_t width, int32_t height) override;
 
 private:
     void dirtyPosition();
 
 private:
+    InputOrigin m_origin;
     PluginPopup* m_popup;
     QWindow* m_window;
     QTimer *m_dirtyTimer = nullptr;

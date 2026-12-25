@@ -107,3 +107,21 @@ target_compile_options(mail-plugin-test PRIVATE -fno-access-control)
 add_test(NAME mail-plugin-test
     COMMAND mail-plugin-test
         --gtest_filter=MailProberTest.*:MailControllerTest.*:MailPluginTest.*)
+
+# XEmbed requests without an input origin or surface must fail immediately.
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS WaylandClient)
+if(Qt${QT_VERSION_MAJOR}_VERSION VERSION_GREATER_EQUAL 6.10)
+    find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS GuiPrivate WaylandClientPrivate)
+endif()
+add_executable(tray-xembed-move-test xembedmove.cpp)
+target_include_directories(tray-xembed-move-test PRIVATE
+    ${CMAKE_BINARY_DIR}/src/tray-wayland-integration)
+target_link_libraries(tray-xembed-move-test PRIVATE
+    dockpluginmanager
+    Qt${QT_VERSION_MAJOR}::GuiPrivate
+    Qt${QT_VERSION_MAJOR}::WaylandClientPrivate
+    Qt${QT_VERSION_MAJOR}::Test)
+add_test(NAME tray-xembed-move COMMAND tray-xembed-move-test -platform offscreen)
+set_tests_properties(tray-xembed-move PROPERTIES
+    ENVIRONMENT "LD_LIBRARY_PATH=$<TARGET_FILE_DIR:dockpluginmanager>:$<TARGET_FILE_DIR:dockpluginmanager-interface>"
+    TIMEOUT 10)

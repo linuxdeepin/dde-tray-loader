@@ -86,7 +86,9 @@
 
     <request name="create_popup_at">
       <description summary="created popup window">
-        This will created a popup window at (x, y) pos relative to ouput.
+        Coordinates are logical offsets from the invoking item or parent popup.
+        Echo the input output and serial. Only external activation without a
+        pointing device may pass a null output and zero serial.
       </description>
       <arg name="plugin_id"     type="string"/>
       <arg name="item_key"      type="string"/>
@@ -94,6 +96,9 @@
       <arg name="x"             type="int"/>
       <arg name="y"             type="int"/>
 
+      <arg name="output" type="object" interface="wl_output" allow-null="true"/>
+      <arg name="serial" type="uint"/>
+      <arg name="parent_popup" type="object" interface="plugin_popup" allow-null="true"/>
       <arg name="surface" type="object" interface="wl_surface"/>
       <arg name="id"      type="new_id" interface="plugin_popup"/>
     </request>
@@ -118,6 +123,8 @@
       <arg name="xembed_winid"  type="uint"/>
       <arg name="plugin_id"     type="string"/>
       <arg name="item_key"      type="string"/>
+      <arg name="output" type="object" interface="wl_output"/>
+      <arg name="serial" type="uint"/>
       <arg name="callback" type="new_id" interface="wl_callback"/>
     </request>
   </interface>
@@ -126,6 +133,7 @@
     </request>
     <event name="close"/>
     <event name="geometry">
+      <arg name="output" type="object" interface="wl_output"/>
       <arg name="x" type="int"/>
       <arg name="y" type="int"/>
       <arg name="width" type="int"/>
@@ -153,6 +161,12 @@
     </request>
     <event name="close"/>
     <event name="geometry">
+      <description summary="layout or input geometry">
+        Zero serial is layout only. A non-zero serial precedes input on this
+        item. Output identifies the panel, x/y are local to the actual window.
+      </description>
+      <arg name="output" type="object" interface="wl_output"/>
+      <arg name="serial" type="uint"/>
       <arg name="x" type="int"/>
       <arg name="y" type="int"/>
       <arg name="width" type="int"/>
@@ -178,6 +192,9 @@
         <arg name="width" type="int"/>
         <arg name="height" type="int"/>
     </request>
-    <request name="close_quick_panel" />
+    <request name="close_quick_panel">
+      <arg name="output" type="object" interface="wl_output"/>
+      <arg name="serial" type="uint"/>
+    </request>
   </interface>
 </protocol>

@@ -8,14 +8,42 @@
 #include "pluginsurface_p.h"
 
 #include <QCoreApplication>
+#include <QEventLoop>
+#include <QTimer>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMenu>
 #include <qwayland-plugin-manager-v1.h>
 #include <QtWaylandClient/private/qwaylandwindow_p.h>
+#include <QtWaylandClient/private/qwaylandscreen_p.h>
 #include <wayland-client-protocol.h>
 
 namespace Plugin {
+wl_output *InputOrigin::output() const
+{
+    if (!screen || !source)
+        return nullptr;
+    auto native = dynamic_cast<QtWaylandClient::QWaylandScreen *>(screen->handle());
+    return native ? native->output() : nullptr;
+}
+
+void PluginManagerIntegration::rememberInput(const QString &plugin, const QString &key, const InputOrigin &origin)
+{
+    const auto id = qMakePair(plugin, key);
+    if (m_inputs.value(id).source != origin.source) {
+        connect(origin.source, &QObject::destroyed, this, [this, id] {
+            if (!m_inputs.value(id).source)
+                m_inputs.remove(id);
+        });
+    }
+    m_inputs.insert(id, origin);
+}
+
+InputOrigin PluginManagerIntegration::inputFor(const QString &plugin, const QString &key) const
+{
+    return m_inputs.value(qMakePair(plugin, key));
+}
+
 PluginManagerIntegration::PluginManagerIntegration()
     : QWaylandShellIntegrationTemplate<PluginManagerIntegration>(1)
     , m_dockPosition(0)
@@ -54,19 +82,36 @@ void PluginManagerIntegration::requestMessage(const QString &plugin_id, const QS
     request_message(plugin_id, item_key, msg);
 }
 
-static const wl_callback_listener xembedWindowMovedListener = {
-    [](void *data, struct wl_callback *callback, uint32_t time) {
-        Q_UNUSED(time);
-        wl_callback_destroy(callback);
-        static_cast<PluginManagerIntegration*>(data)->xembedWindowMovedCallback();
-    }
-};
-
-struct ::wl_callback *PluginManagerIntegration::moveXembedWindow(uint32_t xembedWinId, const QString &pluginId, const QString &itemKey)
+bool PluginManagerIntegration::moveXembedWindow(uint32_t xembedWinId, const QString &pluginId, const QString &itemKey)
 {
-    auto callback = move_xembed_window(xembedWinId, pluginId, itemKey);
-    wl_callback_add_listener(callback, &xembedWindowMovedListener, this);
-    return callback;
+    const auto origin = inputFor(pluginId, itemKey);
+    auto output = origin.output();
+    if (!output || !origin.serial)
+        return false;
+
+    auto callback = move_xembed_window(xembedWinId, pluginId, itemKey, output, origin.serial);
+    if (!callback)
+        return false;
+
+    QEventLoop loop;
+    static const wl_callback_listener listener = {
+        [](void *data, struct wl_callback *, uint32_t result) {
+            auto *loop = static_cast<QEventLoop *>(data);
+            if (loop->isRunning())
+                loop->exit(result == 0 ? 1 : 0);
+        }
+    };
+    wl_callback_add_listener(callback, &listener, &loop);
+
+    // The input origin can disappear while the nested event loop is running.
+    connect(origin.source, &QObject::destroyed, &loop, &QEventLoop::quit);
+    connect(origin.screen, &QObject::destroyed, &loop, &QEventLoop::quit);
+    QTimer::singleShot(3000, &loop, &QEventLoop::quit);
+    const bool moved = loop.exec() == 1;
+
+    // Destroy the proxy before the stack listener data goes out of scope.
+    wl_callback_destroy(callback);
+    return moved && origin.source && origin.screen;
 }
 
 void PluginManagerIntegration::plugin_manager_v1_position_changed(uint32_t dock_position)
@@ -116,11 +161,6 @@ void PluginManagerIntegration::plugin_manager_v1_theme_changed(const QString &th
 {
     PlatformInterfaceProxy::instance()->setThemeName(theme_name.toLocal8Bit());
     PlatformInterfaceProxy::instance()->setIconThemeName(icon_theme_name.toLocal8Bit());
-}
-
-void PluginManagerIntegration::xembedWindowMovedCallback()
-{
-    emit xembedWindowMoved();
 }
 
 bool PluginManagerIntegration::tryCreatePopupForSubWindow(QWindow *window)
