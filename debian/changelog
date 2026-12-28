@@ -1,3 +1,9 @@
+dde-tray-loader (2.0.35.2) unstable; urgency=medium
+
+  * Run tray plugin groups in systemd user services tied to the dock.
+
+ -- Wu JiangYu <wujiangyu@uniontech.com>  Mon, 28 Dec 2026 15:44:35 +0800
+
 dde-tray-loader (2.0.35.1) unstable; urgency=medium
 
   * fix: enable real-time volume adjustment in sound applet
