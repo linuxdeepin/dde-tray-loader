@@ -87,6 +87,7 @@ private:
     QString m_service;
     QString m_menuPath;
     bool m_ignoreFirstAttention;
+    QString m_iconThemePath;
     QIcon m_cachedIcon;
     QIcon m_cachedAttentionIcon;
     QIcon m_cachedOverlayIcon;
