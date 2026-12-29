@@ -22,6 +22,7 @@ set(TRAY_SOURCES
     api/types/traylist.h
 
     abstracttrayprotocol.h
+    activationposition.h
     ddeindicatortrayprotocol.cpp ddeindicatortrayprotocol.h
     sniprotocolhandler.cpp sniprotocolhandler.h
     trayplugin.cpp trayplugin.h

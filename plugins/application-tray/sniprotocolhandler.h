@@ -9,6 +9,7 @@
 #include "statusnotifierwatcherinterface.h"
 #include "api/types/dbusimagelist.h"
 
+#include <QFuture>
 #include <QMenu>
 #include <QPixmap>
 #include <DLabel>
@@ -77,6 +78,7 @@ private:
     void generateId();
     void init();
     DBusMenuImporter *menuImporter() const;
+    QFuture<QPoint> activationPosition(const QPoint &pos);
 
 private:
     QString m_dbusUniqueName;
