@@ -1,3 +1,14 @@
+dde-tray-loader (6.2.5) unstable; urgency=medium
+
+  * fix: run tray lock commands without Bash
+  * fix(loader): correct "Remove from dock" translations
+  * build: gate qt6-wayland-dev-tools dependency on Qt 6.12 tools
+    package
+  * fix(application-tray): update tray icon when IconThemePath changes
+  * refactor(media): track all MPRIS players and delay stop handling
+
+ -- Fangxun Zhao <zhaofangxun@uniontech.com>  Tue, 29 Dec 2026 20:50:42 +0800
+
 dde-tray-loader (6.2.4) unstable; urgency=medium
 
   * fix(dde-dock/media): prevent media plugin flicker on track change
