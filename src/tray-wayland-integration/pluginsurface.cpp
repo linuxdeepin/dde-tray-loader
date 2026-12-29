@@ -149,7 +149,19 @@ PluginPopupSurface::PluginPopupSurface(PluginManagerIntegration *manager, QtWayl
     , m_window(window->window())
     , m_dirtyTimer(new QTimer(this))
 {
-    init(manager->create_popup_at(m_popup->pluginId(), m_popup->itemKey(), m_popup->popupType(), m_popup->x(), m_popup->y(), window->wlSurface()));
+    PluginPopupSurface *parentPopup = nullptr;
+    if (m_popup->popupType() == PluginPopup::PopupTypeSubPopup
+        && manager->QtWayland::plugin_manager_v1::version() >= PLUGIN_MANAGER_V1_CREATE_SUB_POPUP_SINCE_VERSION) {
+        if (auto *parent = window->transientParent())
+            parentPopup = qobject_cast<PluginPopupSurface *>(parent->shellSurface());
+    }
+
+    if (parentPopup) {
+        init(manager->create_sub_popup(parentPopup->object(), m_popup->x(), m_popup->y(), window->wlSurface()));
+    } else {
+        init(manager->create_popup_at(m_popup->pluginId(), m_popup->itemKey(), m_popup->popupType(),
+                                      m_popup->x(), m_popup->y(), window->wlSurface()));
+    }
 
     // merge multi signal of position changed to one.
     m_dirtyTimer->setInterval(0);

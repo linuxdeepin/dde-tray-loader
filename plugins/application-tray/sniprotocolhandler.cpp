@@ -13,6 +13,8 @@
 #include "dbusmenuimporter.h"
 
 #include <QMouseEvent>
+#include <QPaintEvent>
+#include <QShowEvent>
 #include <QWindow>
 #include <QThreadPool>
 #include <QRunnable>
@@ -29,24 +31,75 @@ DGUI_USE_NAMESPACE
 namespace tray {
 static QString sniPfrefix = QStringLiteral("SNI:");
 
+class TrayMenu : public QMenu {
+public:
+    explicit TrayMenu(QWidget *parent = nullptr)
+        : QMenu(parent)
+    {
+    }
+
+    void resetMenuState()
+    {
+        auto *dp = static_cast<QMenuPrivate *>(QObjectPrivate::get(this));
+        bool changed = false;
+        if (auto *scroll = dp->scroll) {
+            changed = scroll->scrollFlags != QMenuPrivate::QMenuScroller::ScrollNone
+                    || scroll->scrollOffset != 0;
+            scroll->scrollFlags = QMenuPrivate::QMenuScroller::ScrollNone;
+            scroll->scrollOffset = 0;
+        }
+        if (changed)
+            dp->itemsDirty = 1;
+
+        const QSize hint = sizeHint();
+        if (hint.isValid() && !hint.isEmpty()
+            && (minimumSize() != hint || maximumSize() != hint || size() != hint)) {
+            setFixedSize(hint);
+            changed = true;
+        }
+        if (changed)
+            update();
+    }
+
+protected:
+    void showEvent(QShowEvent *event) override
+    {
+        QWidget::showEvent(event);
+        // dde-shell owns popup placement and screen clamping. QMenu sees the
+        // internal dockplugin compositor outputs as tiny screens, so let it
+        // calculate ScrollDown during popup(); restore the full menu once shown.
+        resetMenuState();
+    }
+
+    void paintEvent(QPaintEvent *event) override
+    {
+        // Never draw the QMenu scroller/clipped last item; the compositor
+        // moves the popup inside the screen instead.
+        auto *dp = static_cast<QMenuPrivate *>(QObjectPrivate::get(this));
+        if (auto *scroll = dp->scroll) {
+            if (scroll->scrollFlags != QMenuPrivate::QMenuScroller::ScrollNone
+                || scroll->scrollOffset != 0) {
+                scroll->scrollFlags = QMenuPrivate::QMenuScroller::ScrollNone;
+                scroll->scrollOffset = 0;
+                dp->itemsDirty = 1;
+            }
+        }
+        QMenu::paintEvent(event);
+    }
+};
+
 class DBusMenu : public DBusMenuImporter {
 public:
     DBusMenu(const QString &service, const QString &path, QObject *parent = 0)
         : DBusMenuImporter(service, path, parent)
     {
         QObject::connect(this, &DBusMenuImporter::menuUpdated, this, [this] (QMenu *menu) {
-            menu->setFixedSize(menu->sizeHint());
-            // TODO 删除 QMenu 的滚动功能，修复首次子菜单显示滚动指示器问题
-            if (auto dp = static_cast<QMenuPrivate*>(QObjectPrivate::get(menu))) {
-                if (auto scroll = dp->scroll) {
-                    scroll->scrollFlags = QMenuPrivate::QMenuScroller::ScrollNone;
-                }
-            }
+            static_cast<TrayMenu *>(menu)->resetMenuState();
         }, Qt::QueuedConnection);
     }
     virtual QMenu *createMenu(QWidget *parent) override
     {
-        auto menu = DBusMenuImporter::createMenu(parent);
+        auto menu = new TrayMenu(parent);
         menu->setAttribute(Qt::WA_TranslucentBackground);
         auto pa = menu->palette();
         pa.setColor(QPalette::ColorRole::Window, Qt::transparent);
