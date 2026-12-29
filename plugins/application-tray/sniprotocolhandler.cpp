@@ -160,6 +160,10 @@ SniTrayProtocolHandler::SniTrayProtocolHandler(const QString &sniServicePath, QO
             m_cachedIcon = dbusImageList2QIcon(m_sniInter->iconPixmap());
         Q_EMIT iconChanged();
     });
+    connect(m_sniInter, &StatusNotifierItem::IconThemePathChanged, this, [this](const QString &path) {
+        m_iconThemePath = path;
+        Q_EMIT iconChanged();
+    });
     connect(m_sniInter, &StatusNotifierItem::NewOverlayIcon, this, [this] {
         if (m_sniInter->overlayIconName().isEmpty())
             m_cachedOverlayIcon = dbusImageList2QIcon(m_sniInter->overlayIconPixmap());
@@ -207,6 +211,8 @@ SniTrayProtocolHandler::~SniTrayProtocolHandler()
 void SniTrayProtocolHandler::init()
 {
     generateId();
+    // Some SNI clients omit IconThemePath. Cache the empty result too.
+    m_iconThemePath = m_sniInter->iconThemePath();
     m_cachedIcon = dbusImageList2QIcon(m_sniInter->iconPixmap());
     m_cachedAttentionIcon = dbusImageList2QIcon(m_sniInter->attentionIconPixmap());
     m_cachedOverlayIcon = dbusImageList2QIcon(m_sniInter->overlayIconPixmap());
@@ -298,7 +304,6 @@ QIcon SniTrayProtocolHandler::attentionIcon() const
 QIcon SniTrayProtocolHandler::icon() const
 {
     const QString iconName = m_sniInter->iconName();
-    const QString iconThemePath = m_sniInter->iconThemePath();
     QIcon resIcon;
 
     if (!iconName.isEmpty()) {
@@ -308,8 +313,8 @@ QIcon SniTrayProtocolHandler::icon() const
         }
     }
 
-    if (!iconThemePath.isEmpty()) {
-        resIcon = QIcon(iconThemePath + QDir::separator() + iconName);
+    if (!m_iconThemePath.isEmpty()) {
+        resIcon = QIcon(m_iconThemePath + QDir::separator() + iconName);
         if (!resIcon.isNull()) {
             return resIcon;
         }
