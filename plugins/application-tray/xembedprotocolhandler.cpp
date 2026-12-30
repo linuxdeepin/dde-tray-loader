@@ -13,6 +13,7 @@
 #include <QBitmap>
 #include <QWindow>
 #include <QMouseEvent>
+#include <QPointer>
 #include <QGuiApplication>
 #include <QtMath>
 #include <DWindowManagerHelper>
@@ -347,7 +348,10 @@ bool XembedProtocolHandler::eventFilter(QObject *watched, QEvent *event)
 
             auto p = UTIL->getMousePos();
             auto mouseEvent = static_cast<QMouseEvent*>(event);
+            QPointer<QObject> safeWatched(watched);
             sendClick(mouseEvent->button());
+            if (!safeWatched)
+                return true;
         }
     }
     return false;
@@ -470,27 +474,26 @@ QPixmap XembedProtocolHandler::getPixmapFromWidnow()
     return pixmap;
 }
 
-QPoint XembedProtocolHandler::updateEmbedWindowPosForGetInputEvent()
+bool XembedProtocolHandler::updateEmbedWindowPosForGetInputEvent(QPoint &position)
 {
-    // update pos
+    if (!m_owned || !m_containerWid || m_movePending)
+        return false;
+
     if (qgetenv("XDG_SESSION_TYPE") == "wayland") {
-        auto plugin = Plugin::EmbedPlugin::get(window()->windowHandle());
+        auto plugin = window() ? Plugin::EmbedPlugin::getWithoutCreating(window()->windowHandle()) : nullptr;
+        if (!plugin)
+            return false;
 
-        QEventLoop loop;
-        connect(plugin, &Plugin::EmbedPlugin::xembedWindowMoved, &loop, &QEventLoop::quit);
-        QTimer timer;
-        timer.setSingleShot(true);
-        connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
-        timer.start(3000);
-
-        plugin->requestMoveXembedWindow(m_containerWid);
-        loop.exec();
-
-        if (timer.isActive()) {
-            timer.stop();
-        } else {
-            qDebug() << "requestMoveXembedWindow() timeout";
-        }
+        QPointer<XembedProtocolHandler> self(this);
+        QPointer<Plugin::EmbedPlugin> safePlugin(plugin);
+        bool moved = false;
+        m_movePending = true;
+        plugin->requestMoveXembedWindow(m_containerWid, moved);
+        if (!self)
+            return false;
+        m_movePending = false;
+        if (!moved || !safePlugin || !m_owned)
+            return false;
     } else {
         QPoint p = UTIL->getMousePos();
         UTIL->moveX11Window(m_containerWid, p.x(), p.y());
@@ -498,13 +501,15 @@ QPoint XembedProtocolHandler::updateEmbedWindowPosForGetInputEvent()
 
     // make window normal and above for get input
     UTIL->setX11WindowInputShape(m_containerWid, QSize(1, 1));
-
-    return UTIL->getX11WindowGeometry(m_containerWid).topLeft();
+    position = UTIL->getX11WindowGeometry(m_containerWid).topLeft();
+    return true;
 }
 
 void XembedProtocolHandler::sendHover()
 {
-    QPoint p = updateEmbedWindowPosForGetInputEvent();
+    QPoint p;
+    if (!updateEmbedWindowPosForGetInputEvent(p))
+        return;
 
     Display *display = UTIL->getDisplay();
 
@@ -555,9 +560,9 @@ void XembedProtocolHandler::sendClick(uint8_t qMouseButton)
         return;
     }
 
-    QPoint p = updateEmbedWindowPosForGetInputEvent();
-    UTIL->setX11WindowInputShape(m_containerWid, QSize(1, 1));
-
+    QPoint p;
+    if (!updateEmbedWindowPosForGetInputEvent(p))
+        return;
     if (m_injectMode == Direct) {
         QSharedPointer<xcb_button_press_event_t> pressEvent =QSharedPointer<xcb_button_press_event_t>(new xcb_button_press_event_t);
         memset(pressEvent.get(), 0x00, sizeof(xcb_button_press_event_t));
@@ -600,8 +605,9 @@ void XembedProtocolHandler::sendClick(uint8_t qMouseButton)
     }
 
     xcb_flush(c);
-    QTimer::singleShot(100,[this](){
-        UTIL->setX11WindowInputShape(m_containerWid, QSize(0, 0));
+    QTimer::singleShot(100, this, [this](){
+        if (m_owned)
+            UTIL->setX11WindowInputShape(m_containerWid, QSize(0, 0));
     });
 }
 }

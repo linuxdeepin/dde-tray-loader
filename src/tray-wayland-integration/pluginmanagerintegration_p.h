@@ -6,10 +6,22 @@
 
 #include "qwayland-plugin-manager-v1.h"
 #include <wayland-client-protocol.h>
+#include <QPointer>
+#include <QScreen>
 
 #include <QtWaylandClient/private/qwaylandshellintegration_p.h>
 
 namespace Plugin {
+struct InputOrigin
+{
+    QPointer<QScreen> screen;
+    QPointer<QObject> source;
+    uint32_t serial = 0;
+    QPoint position;
+    wl_output *output() const;
+};
+
+
 class PluginManagerIntegration : public QtWaylandClient::QWaylandShellIntegrationTemplate<PluginManagerIntegration>, public QtWayland::plugin_manager_v1
 {
     Q_OBJECT
@@ -20,14 +32,14 @@ public:
     QtWaylandClient::QWaylandShellSurface *createShellSurface(QtWaylandClient::QWaylandWindow *window) override;
 
 public:
+    void rememberInput(const QString &plugin, const QString &key, const InputOrigin &origin);
+    InputOrigin inputFor(const QString &plugin, const QString &key) const;
     void requestMessage(const QString &plugin_id, const QString &item_key, const QString &msg);
-    struct ::wl_callback *moveXembedWindow(uint32_t xembedWinId, const QString &pluginId, const QString &itemKey);
-    void xembedWindowMovedCallback();
+    bool moveXembedWindow(uint32_t xembedWinId, const QString &pluginId, const QString &itemKey);
 
 Q_SIGNALS:
     void eventMessage(const QString &msg);
     void dockPositionChanged(uint32_t position);
-    void xembedWindowMoved();
     void dockColorThemeChanged(uint32_t colorType);
 
 protected:
@@ -42,6 +54,7 @@ private:
     bool tryCreatePopupForSubWindow(QWindow *window);
 
 private:
+    QMap<QPair<QString, QString>, InputOrigin> m_inputs;
     uint32_t m_dockPosition;
     uint32_t m_dockColorType;
     static PluginManagerIntegration *s_instance;
