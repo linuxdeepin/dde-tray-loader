@@ -272,6 +272,16 @@ QWidget* PluginItem::centralWidget()
     const int trayItemHeight = 16;
 
     auto trayItemWidget = m_pluginsItemInterface->itemWidget(m_itemKey);
+    // 托盘插件图标按插件显示名暴露可访问名；同名多条目用 itemKey 区分，覆盖控件自带的通用名
+    if (trayItemWidget) {
+        const QString pluginName = m_pluginsItemInterface->pluginName();
+        QString name = m_pluginsItemInterface->pluginDisplayName();
+        if (name.isEmpty())
+            name = pluginName;
+        if (!m_itemKey.isEmpty() && m_itemKey != pluginName)
+            name = QStringLiteral("%1 (%2)").arg(name, m_itemKey);
+        trayItemWidget->setAccessibleName(name);
+    }
     auto policy = m_pluginsItemInterface->pluginSizePolicy();
     if (policy == PluginsItemInterface::System) {
         trayItemWidget->setFixedSize(trayItemWidth, trayItemHeight);
