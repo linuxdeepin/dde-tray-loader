@@ -107,3 +107,8 @@ target_compile_options(mail-plugin-test PRIVATE -fno-access-control)
 add_test(NAME mail-plugin-test
     COMMAND mail-plugin-test
         --gtest_filter=MailProberTest.*:MailControllerTest.*:MailPluginTest.*)
+
+add_executable(activationposition-test activationposition.cpp)
+target_include_directories(activationposition-test PRIVATE ../plugins/application-tray)
+target_link_libraries(activationposition-test PRIVATE Qt${QT_VERSION_MAJOR}::Test)
+add_test(NAME activationposition-test COMMAND activationposition-test)

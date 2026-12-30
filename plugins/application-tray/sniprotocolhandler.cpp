@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "sniprotocolhandler.h"
+#include "activationposition.h"
 #include "abstracttrayprotocol.h"
 #include "statusnotifieriteminterface.h"
 
@@ -12,7 +13,12 @@
 
 #include "dbusmenuimporter.h"
 
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QMouseEvent>
+#include <QPromise>
 #include <QWindow>
 #include <QThreadPool>
 #include <QRunnable>
@@ -328,12 +334,76 @@ bool SniTrayProtocolHandler::enabled() const
     return m_sniInter->isValid();
 }
 
+static QDBusPendingCall callDock(const QString &interface, const QString &method, const QVariantList &arguments)
+{
+    auto message = QDBusMessage::createMethodCall(QStringLiteral("org.deepin.ds.Dock"), QStringLiteral("/org/deepin/ds/Dock"), interface, method);
+    message.setArguments(arguments);
+    return QDBusConnection::sessionBus().asyncCall(message, 200);
+}
+
+// The position to report to the item for a click at pos in our window. Items use
+// it to place a window of their own next to the icon, and only X11 clients can
+// do that, so it is a position on the X screen. (0, 0) when it is not known.
+QFuture<QPoint> SniTrayProtocolHandler::activationPosition(const QPoint &pos)
+{
+    auto promise = std::make_shared<QPromise<QPoint>>();
+    promise->start();
+    const auto finish = [promise](const QPoint &position) {
+        promise->addResult(position);
+        promise->finish();
+        return promise->future();
+    };
+
+    // The dock reports (0, 0) for an item that is not visible.
+    auto *win = window()->windowHandle();
+    const QPoint origin = win ? Plugin::EmbedPlugin::get(win)->rawGlobalPos() : QPoint();
+    if (origin.isNull())
+        return finish({});
+
+    // The dock reports physical pixels in an X11 session.
+    if (qgetenv("XDG_SESSION_TYPE") != "wayland")
+        return finish(origin + pos * win->devicePixelRatio());
+
+    if (!UTIL->isXAvaliable())
+        return finish({});
+
+    const QPoint click = origin + pos;
+    const QString dock = QStringLiteral("org.deepin.dde.Dock1");
+    // The screens of the session, in logical coordinates. The plugins are Wayland
+    // clients of the dock, so QScreen does not know them. A dock without the
+    // property reports a wrong position for the items too.
+    const QDBusPendingReply<QDBusVariant> desktop = callDock(QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"),
+                                                             {dock, QStringLiteral("desktopGeometry")});
+    // Where a window should start so that the dock and its popups do not cover it.
+    const QDBusPendingReply<QPoint> outside = callDock(dock, QStringLiteral("trayWindowPosition"), {click.x(), click.y()});
+
+    const auto update = [desktop, outside, click, finish, promise] {
+        if (!desktop.isFinished() || !outside.isFinished() || promise->future().isFinished())
+            return;
+        const QRect geometry = desktop.isValid() ? qdbus_cast<QRect>(desktop.value().variant()) : QRect();
+        finish(desktopToX11(outside.isValid() ? outside.value() : click, geometry,
+                            UTIL->getX11WindowGeometry(UTIL->getRootWindow()).size()));
+    };
+    for (const QDBusPendingCall &call : {QDBusPendingCall(desktop), QDBusPendingCall(outside)}) {
+        auto *watcher = new QDBusPendingCallWatcher(call, this);
+        connect(watcher, &QDBusPendingCallWatcher::finished, this, update);
+        connect(watcher, &QDBusPendingCallWatcher::finished, watcher, &QObject::deleteLater);
+    }
+    return promise->future();
+}
+
 bool SniTrayProtocolHandler::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == window()) {
         if (event->type() == QEvent::MouseButtonRelease) {
             QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
             if (mouseEvent->button() == Qt::LeftButton) {
+                const auto position = activationPosition(mouseEvent->pos());
+                const auto activate = [this, position] {
+                    QFuture<QPoint>(position).then(this, [this](const QPoint &pos) {
+                        m_sniInter->Activate(pos.x(), pos.y());
+                    });
+                };
                 auto *activation = new XdgActivation(this);
                 if (activation->isActive()) {
                     auto *win = window()->windowHandle();
@@ -343,21 +413,23 @@ bool SniTrayProtocolHandler::eventFilter(QObject *watched, QEvent *event)
                     }
 
                     auto sniInter = m_sniInter;
-                    connect(activation, &XdgActivation::tokenReady, this, [sniInter, activation](const QString &token) {
+                    connect(activation, &XdgActivation::tokenReady, this, [sniInter, activation, activate](const QString &token) {
                         if (!token.isEmpty()) {
                             sniInter->ProvideXdgActivationToken(token);
                         }
-                        sniInter->Activate(0, 0);
+                        activate();
                         activation->deleteLater();
                     }, Qt::SingleShotConnection);
                     activation->requestToken(win);
                 } else {
-                    m_sniInter->Activate(0, 0);
+                    activate();
                     activation->deleteLater();
                 }
             } else if (mouseEvent->button() == Qt::RightButton) {
                 if (!menuImporter()) {
-                    m_sniInter->ContextMenu(0, 0);
+                    activationPosition(mouseEvent->pos()).then(this, [this](const QPoint &pos) {
+                        m_sniInter->ContextMenu(pos.x(), pos.y());
+                    });
                     return false;
                 }
 
