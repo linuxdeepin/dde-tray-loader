@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2011 - 2022 UnionTech Software Technology Co., Ltd.
+// SPDX-FileCopyrightText: 2011-2026 UnionTech Software Technology Co., Ltd.
 //
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
@@ -51,7 +51,6 @@ public:
     virtual Dock::PluginFlags flags() const override;
 
     virtual QString message(const QString &) override;
-    void displayModeChanged(Dock::DisplayMode mode) override;
     virtual void positionChanged(const Dock::Position position) override;
 
 private slots:
