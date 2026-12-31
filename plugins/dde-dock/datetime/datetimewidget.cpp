@@ -54,7 +54,6 @@ DatetimeWidget::DatetimeWidget(RegionFormat* regionFormat, QWidget *parent)
     , m_layout(nullptr)
     , m_24HourFormat(false)
     , m_singleLineLayout(false)
-    , m_fashionMode(false)
     , m_weekdayFormatType(0)
     , m_shortDateFormat("yyyy-MM-dd")
     , m_weekFormat(DEFAULT_WEEK_FORMAT)
@@ -432,16 +431,6 @@ void DatetimeWidget::setDockPanelSize(const QSize &dockSize)
     Q_EMIT requestUpdateGeometry();
 }
 
-void DatetimeWidget::setFashionMode(bool fashionMode)
-{
-    if (m_fashionMode == fashionMode) {
-        return;
-    }
-
-    m_fashionMode = fashionMode;
-    adjustLayout();
-}
-
 void DatetimeWidget::dockPositionChanged()
 {
     // 等待位置变换完成后再更新
@@ -548,11 +537,6 @@ int DatetimeWidget::availableHeight() const
 
 bool DatetimeWidget::shouldUseSingleLine() const
 {
-    // 一行显示只在时尚模式下生效
-    if (!m_fashionMode) {
-        return false;
-    }
-
     const auto position = qApp->property(PROP_POSITION).value<Dock::Position>();
     // 左/右任务栏受限的是宽度，并排显示只会把任务栏撑宽，因此只在上/下任务栏生效
     if (position != Dock::Top && position != Dock::Bottom) {
