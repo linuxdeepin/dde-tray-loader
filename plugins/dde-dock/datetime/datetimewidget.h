@@ -27,8 +27,6 @@ public:
     inline bool is24HourFormat() const { return m_24HourFormat; }
     inline QString getDateTime() { return m_dateTime; }
     void setDockPanelSize(const QSize &dockSize);
-    // 任务栏是否处于时尚模式，一行显示只在时尚模式下生效
-    void setFashionMode(bool fashionMode);
     void dockPositionChanged();
 
     void setRegionFormat(RegionFormat *newRegionFormat);
@@ -79,7 +77,6 @@ private:
 private:
     bool m_24HourFormat;
     bool m_singleLineLayout;
-    bool m_fashionMode;
     int m_weekdayFormatType;
     QString m_shortDateFormat;
     QString m_dateTime;
