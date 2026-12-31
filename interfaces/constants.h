@@ -240,8 +240,7 @@ const QString MSG_DOCK_PANEL_SIZE_CHANGED = QStringLiteral("dockPanelSizeChanged
 
 /**
  * @brief 任务栏是否处于时尚模式；插件 surface 创建时和模式变化时，任务栏主动发给插件
- * MSG_DATA 类型为 bool。插件可以据此对时尚模式做单独的布局调整，
- * 例如时间日期插件在时尚模式下把时间和日期并排显示成一行。
+ * MSG_DATA 类型为 bool。插件可以据此对时尚模式做单独的布局调整。
  */
 const QString MSG_DOCK_FASHION_MODE = QStringLiteral("dockFashionMode");
 
